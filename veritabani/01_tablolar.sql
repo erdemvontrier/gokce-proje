@@ -89,9 +89,75 @@ IF NOT EXISTS (SELECT 1 FROM UrunVaryantlari)
       AND r.RenkAdi  IN (N'Siyah', N'Beyaz')
       AND b.BedenAdi IN (N'36-40', N'40-44');
 GO
+-- FİRMALAR
+IF OBJECT_ID('Firmalar') IS NULL
+    CREATE TABLE Firmalar(
+        FirmaId INT IDENTITY(1,1) PRIMARY KEY,
+        FirmaAdi NVARCHAR(100) NOT NULL UNIQUE,
+        Telefon VARCHAR(20) NULL,
+        BorcLimiti DECIMAL(12,2) NULL CHECK (BorcLimiti>=0)
+    );
+GO
+IF NOT EXISTS(SELECT 1 FROM Firmalar)
+    INSERT INTO Firmalar (FirmaAdi,Telefon,BorcLimiti)
+    VALUES (N'Örnek Market', '0555 000 00 01', 50000),
+           (N'Deneme Giyim', '0555 000 00 02', NULL);
+GO
+
+-- CARİ HAREKETLER
+IF OBJECT_ID('CariHareketler') IS NULL
+   CREATE TABLE CariHareketler (
+        HareketId INT IDENTITY(1,1) PRIMARY KEY,
+        FirmaId INT NOT NULL,
+        Tutar DECIMAL(12,2) NOT NULL CHECK (Tutar <> 0),
+        Aciklama NVARCHAR(200) NOT NULL,
+        Tarih DATETIME2(0) NOT NULL DEFAULT SYSDATETIME(),
+        CONSTRAINT FK_Cari_Firmalar FOREIGN KEY (FirmaId) REFERENCES Firmalar(FirmaId)
+    );
+
+GO
+IF NOT EXISTS (SELECT 1 FROM CariHareketler)
+    INSERT INTO CariHareketler (FirmaId, Tutar, Aciklama)
+    SELECT FirmaId, 5000, N'Ödeme' FROM Firmalar WHERE FirmaAdi = N'Örnek Market'
+    UNION ALL
+    SELECT FirmaId, -2000, N'Mal alımı' FROM Firmalar WHERE FirmaAdi = N'Deneme Giyim';
+GO
+
+-- SİPARİŞLER
+IF OBJECT_ID('Siparisler') IS NULL
+    CREATE TABLE Siparisler (
+        SiparisId INT IDENTITY(1,1) PRIMARY KEY,
+        FirmaId   INT NOT NULL,
+        Tarih     DATETIME2(0) NOT NULL DEFAULT SYSDATETIME(),
+        Durum     NVARCHAR(20) NOT NULL DEFAULT N'Yeni'
+                  CHECK (Durum IN (N'Yeni', N'Hazırlanıyor', N'Teslim edildi', N'İptal')),
+        CONSTRAINT FK_Siparis_Firmalar FOREIGN KEY (FirmaId) REFERENCES Firmalar(FirmaId)
+    );
+GO
+
+-- SİPARİŞ KALEMLERİ
+IF OBJECT_ID('SiparisKalemleri') IS NULL
+    CREATE TABLE SiparisKalemleri (
+        KalemId      INT IDENTITY(1,1) PRIMARY KEY,
+        SiparisId    INT NOT NULL,
+        VaryantId    INT NOT NULL,
+        Duzine       INT NOT NULL CHECK (Duzine > 0),
+        DuzineFiyati DECIMAL(10,2) NOT NULL CHECK (DuzineFiyati > 0),
+        Tutar        AS (Duzine * DuzineFiyati),
+        CONSTRAINT FK_Kalem_Siparisler FOREIGN KEY (SiparisId) REFERENCES Siparisler(SiparisId),
+        CONSTRAINT FK_Kalem_Varyant    FOREIGN KEY (VaryantId) REFERENCES UrunVaryantlari(VaryantId),
+        CONSTRAINT UQ_Kalem UNIQUE (SiparisId, VaryantId)
+    );
+GO
 
 SELECT u.UrunAdi, r.RenkAdi, b.BedenAdi, v.StokDuzine
 FROM UrunVaryantlari v
 JOIN Urunler u ON u.UrunId = v.UrunId
 JOIN Renkler r ON r.RenkId = v.RenkId
-JOIN Bedenler b ON b.BedenId = v.BedenId;
+JOIN Bedenler b ON b.BedenId = v.BedenId
+WHERE r.RenkAdi = N'Siyah';
+
+SELECT f.FirmaAdi, ISNULL(SUM(c.Tutar), 0) AS Bakiye
+FROM Firmalar f
+LEFT JOIN CariHareketler c ON c.FirmaId = f.FirmaId
+GROUP BY f.FirmaAdi;
