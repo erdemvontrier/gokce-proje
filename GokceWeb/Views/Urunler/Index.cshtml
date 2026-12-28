@@ -1,0 +1,29 @@
+﻿@model IEnumerable<UrunKarti>
+@{
+    ViewData["Title"] = "Ürünler";
+}
+
+<h1 class="mb-4">Ürünler</h1>
+
+<div class="row g-3">
+    @foreach (var u in Model)
+    {
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <small class="text-muted">@u.KategoriAdi, @u.UrunKodu</small>
+                    <h5 class="card-title mt-1">@u.UrunAdi</h5>
+                    <p class="fw-bold mb-1">@u.DuzineFiyati.ToString("N2") TL / düzine</p>
+                    @if (u.ToplamStok > 0)
+                    {
+                        <span class="text-success">Stokta @u.ToplamStok düzine</span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">Stokta yok</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
