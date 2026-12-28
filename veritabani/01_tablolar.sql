@@ -161,3 +161,45 @@ SELECT f.FirmaAdi, ISNULL(SUM(c.Tutar), 0) AS Bakiye
 FROM Firmalar f
 LEFT JOIN CariHareketler c ON c.FirmaId = f.FirmaId
 GROUP BY f.FirmaAdi;
+
+-- KULLANICILAR
+IF OBJECT_ID('Kullanicilar') IS NULL
+    CREATE TABLE Kullanicilar (
+        KullaniciId INT IDENTITY(1,1) PRIMARY KEY,
+        Eposta      VARCHAR(150)  NOT NULL UNIQUE,
+        SifreHash   VARCHAR(200)  NOT NULL,
+        Rol         VARCHAR(10)   NOT NULL,
+        FirmaId     INT NULL,
+        CONSTRAINT FK_Kullanici_Firmalar FOREIGN KEY (FirmaId) REFERENCES Firmalar(FirmaId),
+        CONSTRAINT CK_Kullanici_Rol CHECK (
+            (Rol = 'Yonetici' AND FirmaId IS NULL) OR
+            (Rol = 'Firma'    AND FirmaId IS NOT NULL))
+    );
+GO
+
+-- ÜRÜN RESİMLERİ
+IF OBJECT_ID('UrunResimleri') IS NULL
+    CREATE TABLE UrunResimleri (
+        ResimId    INT IDENTITY(1,1) PRIMARY KEY,
+        UrunId     INT NOT NULL,
+        Resim      VARBINARY(MAX) NOT NULL,
+        IcerikTipi VARCHAR(30) NOT NULL,
+        CONSTRAINT FK_Resim_Urunler FOREIGN KEY (UrunId) REFERENCES Urunler(UrunId)
+    );
+GO
+
+-- İSTEKLER
+IF OBJECT_ID('DuzineIstekleri') IS NULL
+    CREATE TABLE DuzineIstekleri (
+        IstekId   INT IDENTITY(1,1) PRIMARY KEY,
+        FirmaId   INT NOT NULL,
+        VaryantId INT NOT NULL,
+        Duzine    INT NOT NULL CHECK (Duzine > 0),
+        Tarih     DATETIME2(0) NOT NULL DEFAULT SYSDATETIME(),
+        Durum     NVARCHAR(20) NOT NULL DEFAULT N'Bekliyor'
+                  CHECK (Durum IN (N'Bekliyor', N'Onaylandı', N'Reddedildi')),
+        CONSTRAINT FK_Istek_Firmalar FOREIGN KEY (FirmaId) REFERENCES Firmalar(FirmaId),
+        CONSTRAINT FK_Istek_Varyant  FOREIGN KEY (VaryantId) REFERENCES UrunVaryantlari(VaryantId)
+    );
+GO
+ 
