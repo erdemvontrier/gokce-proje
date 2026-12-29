@@ -1,10 +1,12 @@
 ﻿using Dapper;
 using GokceWeb.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
 namespace GokceWeb.Controllers;
 
+[Authorize]
 public class UrunlerController : Controller
 {
     private readonly string _baglanti;

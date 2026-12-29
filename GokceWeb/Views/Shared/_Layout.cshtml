@@ -12,6 +12,14 @@
         <div class="container d-flex align-items-center gap-4 py-3">
             <a class="logo" asp-controller="Urunler" asp-action="Index">Gökçe Toptancılık</a>
             <a class="menu-link" asp-controller="Urunler" asp-action="Index">Ürünler</a>
+
+            @if (User.Identity!.IsAuthenticated)
+            {
+                <span class="ms-auto">@User.Identity.Name</span>
+                <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                    <button class="btn btn-outline-secondary btn-sm">Çıkış</button>
+                </form>
+            }
         </div>
     </header>
 
