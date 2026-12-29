@@ -30,4 +30,29 @@ public class UrunlerController : Controller
 
         return View(urunler);
     }
+    public async Task<IActionResult> Detay(int id)
+    {
+        using var db = new SqlConnection(_baglanti);
+
+        var urun = await db.QuerySingleOrDefaultAsync<UrunDetay>("""
+            SELECT u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati
+            FROM Urunler u
+            JOIN Kategoriler k ON k.KategoriId = u.KategoriId
+            WHERE u.UrunId = @id
+            """, new { id });
+
+        if (urun == null) return NotFound();
+
+        var varyantlar = await db.QueryAsync<VaryantSatiri>("""
+            SELECT v.VaryantId, r.RenkAdi, b.BedenAdi, v.StokDuzine
+            FROM UrunVaryantlari v
+            JOIN Renkler r  ON r.RenkId  = v.RenkId
+            JOIN Bedenler b ON b.BedenId = v.BedenId
+            WHERE v.UrunId = @id
+            ORDER BY r.RenkAdi, b.BedenId
+            """, new { id });
+
+        urun.Varyantlar = varyantlar.ToList();
+        return View(urun);
+    }
 }

@@ -1,0 +1,35 @@
+﻿@model UrunDetay
+@{
+    ViewData["Title"] = Model.UrunAdi;
+}
+
+<a asp-action="Index">Ürünlere dön</a>
+
+<div class="kutu mt-3">
+    <small class="text-muted">@Model.KategoriAdi, @Model.UrunKodu</small>
+    <h1 class="h3 mt-1">@Model.UrunAdi</h1>
+    <p class="fs-4 fw-bold">@Model.DuzineFiyati.ToString("N2") TL / düzine</p>
+
+    @if (Model.Varyantlar.Count == 0)
+    {
+        <p class="text-danger mb-0">Bu ürün şu an stokta yok.</p>
+    }
+    else
+    {
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th>Renk</th><th>Beden</th><th>Stok</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model.Varyantlar)
+                {
+                    <tr>
+                        <td>@v.RenkAdi</td>
+                        <td>@v.BedenAdi</td>
+                        <td>@(v.StokDuzine > 0 ? $"{v.StokDuzine} düzine" : "Tükendi")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
