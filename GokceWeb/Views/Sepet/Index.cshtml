@@ -1,0 +1,62 @@
+﻿@model List<SepetSatiri>
+@{
+    ViewData["Title"] = "Sepet";
+    var toplam = Model.Sum(s => s.Tutar);
+    var bakiye = (decimal)ViewData["Bakiye"]!;
+}
+
+<h1 class="mb-3">Sepet</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="kutu">
+        <p>Sepetinizde ürün yok.</p>
+        <a class="btn btn-primary" asp-controller="Urunler" asp-action="Index">Ürünlere git</a>
+    </div>
+}
+else
+{
+    <div class="kutu">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Ürün</th><th>Düzine</th><th class="text-end">Fiyat</th><th class="text-end">Tutar</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Urunler" asp-action="Detay" asp-route-id="@s.UrunId">@s.UrunAdi</a>
+                                <div class="text-muted small">@s.RenkAdi, @s.BedenAdi</div>
+                                @if (s.Duzine > s.StokDuzine)
+                                {
+                                    <div class="text-danger small">Stokta yalnızca @s.StokDuzine düzine var</div>
+                                }
+                            </td>
+                            <td>@s.Duzine</td>
+                            <td class="text-end">@s.DuzineFiyati.ToString("N2") TL</td>
+                            <td class="text-end">@s.Tutar.ToString("N2") TL</td>
+                            <td class="text-end">
+                                <form asp-action="Sil" method="post">
+                                    <input type="hidden" name="varyantId" value="@s.VaryantId" />
+                                    <button class="btn btn-outline-secondary btn-sm">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-end">
+            <div>Şu anki bakiyeniz: @bakiye.ToString("N2") TL</div>
+            <div class="h4 my-2">Toplam: @toplam.ToString("N2") TL</div>
+            <div class="text-muted mb-3">Siparişten sonra bakiyeniz: @((bakiye - toplam).ToString("N2")) TL</div>
+
+            <form asp-action="Onayla" method="post">
+                <button class="btn btn-primary">Siparişi onayla</button>
+            </form>
+        </div>
+    </div>
+}
