@@ -16,9 +16,9 @@
     }
     else
     {
-        <table class="table align-middle mb-0">
+              <table class="table align-middle mb-0">
             <thead>
-                <tr><th>Renk</th><th>Beden</th><th>Stok</th></tr>
+                <tr><th>Renk</th><th>Beden</th><th>Stok</th><th></th></tr>
             </thead>
             <tbody>
                 @foreach (var v in Model.Varyantlar)
@@ -27,6 +27,18 @@
                         <td>@v.RenkAdi</td>
                         <td>@v.BedenAdi</td>
                         <td>@(v.StokDuzine > 0 ? $"{v.StokDuzine} düzine" : "Tükendi")</td>
+                        <td>
+                            @if (v.StokDuzine > 0 && User.IsInRole("Firma"))
+                            {
+                                <form asp-controller="Sepet" asp-action="Ekle" method="post" class="d-flex gap-2 justify-content-end">
+                                    <input type="hidden" name="urunId" value="@Model.UrunId" />
+                                    <input type="hidden" name="varyantId" value="@v.VaryantId" />
+                                    <input type="number" name="duzine" value="1" min="1" max="@v.StokDuzine"
+                                           class="form-control form-control-sm" style="width: 80px" aria-label="Düzine" />
+                                    <button class="btn btn-primary btn-sm">Sepete ekle</button>
+                                </form>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

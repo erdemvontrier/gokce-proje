@@ -24,6 +24,15 @@
     </header>
 
     <main class="container pb-5">
+        @if (TempData["Mesaj"] != null)
+        {
+            <div class="alert alert-success">@TempData["Mesaj"]</div>
+        }
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Hata"]</div>
+        }
+
         @RenderBody()
     </main>
 

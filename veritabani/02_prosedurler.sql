@@ -98,3 +98,68 @@ BEGIN
     GROUP BY i.FirmaId, i.SiparisId;
 END;
 GO
+
+CREATE OR ALTER PROCEDURE SepetiOnayla
+    @FirmaId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @KalemSayisi INT, @SiparisId INT, @Bakiye DECIMAL(12,2), @Limit DECIMAL(12,2);
+
+    BEGIN TRANSACTION;
+
+    -- Firmanın limitini ve sepetini oku
+    SELECT @Limit = BorcLimiti
+    FROM Firmalar WITH (UPDLOCK)
+    WHERE FirmaId = @FirmaId;
+
+    SELECT @KalemSayisi = COUNT(*)
+    FROM SepetKalemleri WITH (UPDLOCK, HOLDLOCK)
+    WHERE FirmaId = @FirmaId;
+
+    IF @KalemSayisi = 0
+        THROW 50004, N'Sepetiniz boş.', 1;
+
+    -- Sepetteki bütün ürünlerin stoğunu düş
+    UPDATE v
+    SET v.StokDuzine = v.StokDuzine - s.Duzine
+    FROM UrunVaryantlari v
+    JOIN SepetKalemleri s ON s.VaryantId = v.VaryantId
+    WHERE s.FirmaId = @FirmaId AND v.StokDuzine >= s.Duzine;
+
+    IF @@ROWCOUNT <> @KalemSayisi
+        THROW 50001, N'Sepetinizdeki bir ürünün stoğu yetersiz.', 1;
+
+    -- 3) Siparişi ve bütün kalemlerini yaz
+    INSERT INTO Siparisler (FirmaId) VALUES (@FirmaId);
+    SET @SiparisId = SCOPE_IDENTITY();
+
+    INSERT INTO SiparisKalemleri (SiparisId, VaryantId, Duzine, DuzineFiyati)
+    SELECT @SiparisId, s.VaryantId, s.Duzine, u.DuzineFiyati
+    FROM SepetKalemleri s
+    JOIN UrunVaryantlari v ON v.VaryantId = s.VaryantId
+    JOIN Urunler u         ON u.UrunId    = v.UrunId
+    WHERE s.FirmaId = @FirmaId;
+
+    -- Borcu yaz
+    INSERT INTO CariHareketler (FirmaId, Tutar, Aciklama)
+    SELECT @FirmaId, -SUM(Tutar), CONCAT(N'Sipariş ', @SiparisId)
+    FROM SiparisKalemleri
+    WHERE SiparisId = @SiparisId;
+
+    -- Borç limiti aşıldı mı?
+    SELECT @Bakiye = SUM(Tutar) FROM CariHareketler WHERE FirmaId = @FirmaId;
+
+    IF @Bakiye < -@Limit
+        THROW 50002, N'Borç limitiniz aşılıyor.', 1;
+
+    -- Sepeti boşalt
+    DELETE FROM SepetKalemleri WHERE FirmaId = @FirmaId;
+
+    COMMIT TRANSACTION;
+
+    SELECT @SiparisId AS SiparisNo;
+END;
+GO
