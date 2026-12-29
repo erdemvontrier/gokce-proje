@@ -1,0 +1,101 @@
+﻿@model HesabimSayfasi
+@{
+    ViewData["Title"] = "Hesabım";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Hesabım</h1>
+    <a class="btn btn-primary" asp-action="SonSiparis">Son satın alımım</a>
+</div>
+
+<div class="kutu mb-4">
+    <div>Bakiyeniz</div>
+    <div class="h2 mb-1 @(Model.Bakiye < 0 ? "text-danger" : "text-success")">@Model.Bakiye.ToString("N2") TL</div>
+    <div class="text-muted">
+        @(Model.Bakiye < 0 ? "Eksi bakiye, borcunuzu gösterir." : "Borcunuz yok.")
+        @if (Model.BorcLimiti != null)
+        {
+            <span>Borç limitiniz: @Model.BorcLimiti.Value.ToString("N2") TL</span>
+        }
+    </div>
+</div>
+
+<div class="kutu mb-4">
+    <h2 class="h4">Siparişlerim</h2>
+    @if (Model.Siparisler.Count == 0)
+    {
+        <p class="mb-0">Henüz bir siparişiniz yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>No</th><th>Tarih</th><th>Durum</th><th>Düzine</th><th class="text-end">Tutar</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Siparisler)
+                    {
+                        <tr>
+                            <td>@s.SiparisId</td>
+                            <td>@s.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@s.Durum</td>
+                            <td>@s.ToplamDuzine</td>
+                            <td class="text-end">@s.ToplamTutar.ToString("N2") TL</td>
+                            <td class="text-end"><a asp-action="Siparis" asp-route-id="@s.SiparisId">Aç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (Model.Istekler.Count > 0)
+{
+    <div class="kutu mb-4">
+        <h2 class="h4">Düzine isteklerim</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Ürün</th><th>Düzine</th><th>Tarih</th><th>Durum</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Istekler)
+                    {
+                        <tr>
+                            <td>
+                                @i.UrunAdi
+                                <div class="text-muted small">@i.RenkAdi, @i.BedenAdi</div>
+                            </td>
+                            <td>@i.Duzine</td>
+                            <td>@i.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@i.Durum</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="kutu">
+    <h2 class="h4">Hesap hareketleri</h2>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Tarih</th><th>Açıklama</th><th class="text-end">Tutar</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model.Hareketler)
+                {
+                    <tr>
+                        <td>@h.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@h.Aciklama</td>
+                        <td class="text-end @(h.Tutar < 0 ? "text-danger" : "text-success")">@h.Tutar.ToString("N2") TL</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

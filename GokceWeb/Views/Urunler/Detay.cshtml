@@ -38,6 +38,17 @@
                                     <button class="btn btn-primary btn-sm">Sepete ekle</button>
                                 </form>
                             }
+
+                            else if (User.IsInRole("Firma"))
+                            {
+                                <form asp-controller="Istek" asp-action="Ekle" method="post" class="d-flex gap-2 justify-content-end">
+                                    <input type="hidden" name="urunId" value="@Model.UrunId" />
+                                    <input type="hidden" name="varyantId" value="@v.VaryantId" />
+                                    <input type="number" name="duzine" value="1" min="1" max="1000"
+                                           class="form-control form-control-sm" style="width: 80px" aria-label="Düzine" />
+                                    <button class="btn btn-outline-primary btn-sm">Düzine iste</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

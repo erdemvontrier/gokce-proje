@@ -14,7 +14,7 @@ IF OBJECT_ID('SepetKalemleri') IS NULL
         CONSTRAINT PK_Sepet PRIMARY KEY (FirmaId, VaryantId),
         CONSTRAINT FK_Sepet_Firmalar FOREIGN KEY (FirmaId) REFERENCES Firmalar(FirmaId),
         CONSTRAINT FK_Sepet_Varyant  FOREIGN KEY (VaryantId) REFERENCES UrunVaryantlari(VaryantId)
-    );
+    )   
 GO
 -- KATEGORİLER
 IF OBJECT_ID('Kategoriler') IS NULL
@@ -435,4 +435,17 @@ IF OBJECT_ID('DuzineIstekleri') IS NULL
     );
 GO
  
+ -- EŞOFMAN VARYANTLARI (stokta yok)
+IF NOT EXISTS (SELECT 1 FROM UrunVaryantlari v
+               JOIN Urunler u ON u.UrunId = v.UrunId
+               WHERE u.UrunKodu = 'ESF-001')
+    INSERT INTO UrunVaryantlari (UrunId, RenkId, BedenId, StokDuzine)
+    SELECT u.UrunId, r.RenkId, b.BedenId, 0
+    FROM Urunler u
+    CROSS JOIN Renkler r
+    CROSS JOIN Bedenler b
+    WHERE u.UrunKodu = 'ESF-001'
+      AND r.RenkAdi = N'Siyah'
+      AND b.BedenAdi IN (N'S', N'M', N'L');
+GO
  

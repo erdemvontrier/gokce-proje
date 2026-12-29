@@ -18,6 +18,8 @@
                 <a class="menu-link" asp-controller="Sepet" asp-action="Index">Sepet</a>
             }
 
+            <a class="menu-link" asp-controller="Hesabim" asp-action="Index">Hesabım</a>
+
             @if (User.Identity!.IsAuthenticated)
             {
                 <span class="ms-auto">@User.Identity.Name</span>

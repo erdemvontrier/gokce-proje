@@ -47,3 +47,12 @@ body {
     --bs-btn-hover-bg: #0F3F46;
     --bs-btn-hover-border-color: #0F3F46;
 }
+
+.btn-outline-primary {
+    --bs-btn-color: var(--ana);
+    --bs-btn-border-color: var(--ana);
+    --bs-btn-hover-bg: var(--ana);
+    --bs-btn-hover-border-color: var(--ana);
+    --bs-btn-active-bg: var(--ana);
+    --bs-btn-active-border-color: var(--ana);
+}
