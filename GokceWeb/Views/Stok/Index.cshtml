@@ -1,0 +1,78 @@
+﻿@model StokSayfasi
+@{
+    ViewData["Title"] = "Stok";
+}
+
+<p><a asp-controller="UrunYonetimi" asp-action="Index">Ürün yönetimine dön</a></p>
+
+<h1 class="mb-3">@Model.UrunAdi</h1>
+
+<div class="kutu mb-4">
+    <h2 class="h4">Renk, beden ve stok</h2>
+    @if (Model.Varyantlar.Count == 0)
+    {
+        <p class="mb-0">Bu ürünün henüz rengi ve bedeni yok. Aşağıdan ekleyin.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Renk</th><th>Beden</th><th>Stok</th><th class="text-end">Stok ekle veya çıkar</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.Varyantlar)
+                    {
+                        <tr>
+                            <td>@v.RenkAdi</td>
+                            <td>@v.BedenAdi</td>
+                            <td>@v.StokDuzine düzine</td>
+                            <td>
+                                <form asp-action="Degistir" asp-route-id="@Model.UrunId" method="post" class="d-flex gap-2 justify-content-end">
+                                    <input type="hidden" name="varyantId" value="@v.VaryantId" />
+                                    <input type="number" name="miktar" min="@(-v.StokDuzine)" max="10000" required
+                                           class="form-control form-control-sm" style="width: 90px" aria-label="Düzine" />
+                                    <button class="btn btn-primary btn-sm">Kaydet</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="form-text">Gelen mal için 20, sayım farkı için -3 gibi yazın.</div>
+    }
+</div>
+
+<div class="kutu">
+    <h2 class="h4">Yeni renk ve beden</h2>
+    <form asp-action="VaryantEkle" asp-route-id="@Model.UrunId" method="post" class="row g-3 align-items-end">
+        <div class="col-sm-4">
+            <label for="renk" class="form-label">Renk</label>
+            <input id="renk" name="renk" list="renkler" maxlength="50" required class="form-control" autocomplete="off" />
+            <datalist id="renkler">
+                @foreach (var r in Model.Renkler)
+                {
+                    <option value="@r"></option>
+                }
+            </datalist>
+        </div>
+        <div class="col-sm-3">
+            <label for="beden" class="form-label">Beden</label>
+            <input id="beden" name="beden" list="bedenler" maxlength="20" required class="form-control" autocomplete="off" />
+            <datalist id="bedenler">
+                @foreach (var b in Model.Bedenler)
+                {
+                    <option value="@b"></option>
+                }
+            </datalist>
+        </div>
+        <div class="col-sm-3">
+            <label for="stok" class="form-label">Stok (düzine)</label>
+            <input id="stok" name="stok" type="number" min="0" max="10000" value="0" required class="form-control" />
+        </div>
+        <div class="col-sm-2">
+            <button class="btn btn-primary w-100">Ekle</button>
+        </div>
+    </form>
+</div>

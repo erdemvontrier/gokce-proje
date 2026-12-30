@@ -29,7 +29,10 @@
                         <td>@u.KategoriAdi</td>
                         <td class="text-end text-nowrap">@u.DuzineFiyati.ToString("N2") TL</td>
                         <td class="text-end">@u.ToplamStok</td>
-                        <td class="text-end"><a asp-action="Form" asp-route-id="@u.UrunId">Düzenle</a></td>
+                        <td class="text-end text-nowrap">
+                            <a class="me-3" asp-controller="Stok" asp-action="Index" asp-route-id="@u.UrunId">Stok</a>
+                            <a asp-action="Form" asp-route-id="@u.UrunId">Düzenle</a>
+                        </td>
                     </tr>
                 }
             </tbody>
