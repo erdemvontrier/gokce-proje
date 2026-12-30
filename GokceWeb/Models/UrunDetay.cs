@@ -7,6 +7,7 @@ public class UrunDetay
     public string UrunAdi { get; set; } = "";
     public string KategoriAdi { get; set; } = "";
     public decimal DuzineFiyati { get; set; }
+    public int? ResimId { get; set; }
     public List<VaryantSatiri> Varyantlar { get; set; } = [];
 }
 

@@ -13,7 +13,7 @@ public class UrunlerController : Controller
 
     public UrunlerController(IConfiguration ayarlar)
     {
-        _baglanti = ayarlar.GetConnectionString("GokceDb")!;
+        _baglanti = ayarlar.GetConnectionString("GokceDb")!;    
     }
 
     public async Task<IActionResult> Index()
@@ -22,7 +22,8 @@ public class UrunlerController : Controller
 
         var urunler = await db.QueryAsync<UrunKarti>("""
             SELECT u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati,
-                   ISNULL(SUM(v.StokDuzine), 0) AS ToplamStok
+                   ISNULL(SUM(v.StokDuzine), 0) AS ToplamStok,
+            (SELECT MAX(r.ResimId) FROM UrunResimleri r WHERE r.UrunId = u.UrunId) AS ResimId   
             FROM Urunler u
             JOIN Kategoriler k ON k.KategoriId = u.KategoriId
             LEFT JOIN UrunVaryantlari v ON v.UrunId = u.UrunId
@@ -37,7 +38,8 @@ public class UrunlerController : Controller
         using var db = new SqlConnection(_baglanti);
 
         var urun = await db.QuerySingleOrDefaultAsync<UrunDetay>("""
-            SELECT u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati
+            SELECT u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati,
+                   (SELECT MAX(r.ResimId) FROM UrunResimleri r WHERE r.UrunId = u.UrunId) AS ResimId
             FROM Urunler u
             JOIN Kategoriler k ON k.KategoriId = u.KategoriId
             WHERE u.UrunId = @id

@@ -8,4 +8,5 @@ public class UrunKarti
     public string KategoriAdi { get; set; } = "";
     public decimal DuzineFiyati { get; set; }
     public int ToplamStok { get; set; }
+    public int? ResimId { get; set; }
 }

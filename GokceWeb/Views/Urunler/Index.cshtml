@@ -10,6 +10,15 @@
     {
         <div class="col-6 col-md-4 col-lg-3">
             <div class="card h-100">
+
+                @if (u.ResimId != null)
+                {
+                    <img class="urun-resim" src="@Url.Action("Goster", "Resim", new { id = u.ResimId })" alt="@u.UrunAdi" />
+                }
+                else
+                {
+                    <div class="urun-resim resim-yok">Fotoğraf yok</div>
+                }
                 <div class="card-body">
                     <small class="text-muted">@u.KategoriAdi, @u.UrunKodu</small>
                     <h5 class="card-title mt-1">

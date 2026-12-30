@@ -16,9 +16,13 @@
             @if (User.IsInRole("Firma"))
             {
                 <a class="menu-link" asp-controller="Sepet" asp-action="Index">Sepet</a>
+                <a class="menu-link" asp-controller="Hesabim" asp-action="Index">Hesabım</a>
             }
 
-            <a class="menu-link" asp-controller="Hesabim" asp-action="Index">Hesabım</a>
+            @if (User.IsInRole("Yonetici"))
+            {
+                <a class="menu-link" asp-controller="UrunYonetimi" asp-action="Index">Ürün yönetimi</a>
+            }
 
             @if (User.Identity!.IsAuthenticated)
             {

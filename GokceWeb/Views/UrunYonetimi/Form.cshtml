@@ -1,0 +1,46 @@
+﻿@model UrunFormu
+@{
+    var baslik = Model.UrunId == 0 ? "Yeni ürün" : "Ürünü düzenle";
+    ViewData["Title"] = baslik;
+    var kategoriler = (SelectList)ViewData["Kategoriler"]!;
+}
+
+<p><a asp-action="Index">Ürün yönetimine dön</a></p>
+
+<div class="kutu mx-auto" style="max-width: 560px">
+    <h1 class="h4 mb-3">@baslik</h1>
+
+    <form asp-action="Kaydet" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="UrunId" />
+        <input type="hidden" asp-for="ResimId" />
+
+        <label asp-for="UrunKodu" class="form-label">Ürün kodu</label>
+        <input asp-for="UrunKodu" class="form-control" />
+        <span asp-validation-for="UrunKodu" class="text-danger"></span>
+
+        <label asp-for="UrunAdi" class="form-label mt-3">Ürün adı</label>
+        <input asp-for="UrunAdi" class="form-control" />
+        <span asp-validation-for="UrunAdi" class="text-danger"></span>
+
+        <label asp-for="Fiyat" class="form-label mt-3">Düzine fiyatı (TL)</label>
+        <input asp-for="Fiyat" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="Fiyat" class="text-danger"></span>
+
+        <label asp-for="KategoriId" class="form-label mt-3">Kategori</label>
+        <select asp-for="KategoriId" asp-items="kategoriler" class="form-select">
+            <option value="0">Seçin</option>
+        </select>
+        <span asp-validation-for="KategoriId" class="text-danger"></span>
+
+        <label asp-for="Resim" class="form-label mt-3">Fotoğraf</label>
+        @if (Model.ResimId != null)
+        {
+            <img class="form-resim" src="@Url.Action("Goster", "Resim", new { id = Model.ResimId })" alt="Şu anki fotoğraf" />
+        }
+        <input asp-for="Resim" class="form-control" accept="image/jpeg,image/png,image/webp" />
+        <div class="form-text">JPG, PNG veya WebP, en çok 5 MB. @(Model.ResimId != null ? "Yeni fotoğraf seçerseniz eskisinin yerine geçer." : "")</div>
+        <span asp-validation-for="Resim" class="text-danger"></span>
+
+        <button class="btn btn-primary w-100 mt-4">Kaydet</button>
+    </form>
+</div>

@@ -56,3 +56,39 @@ body {
     --bs-btn-active-bg: var(--ana);
     --bs-btn-active-border-color: var(--ana);
 }
+
+.urun-resim {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 9px 9px 0 0;
+}
+
+.resim-yok {
+    display: grid;
+    place-items: center;
+    background: var(--zemin);
+    color: #5E6764;
+}
+
+.detay-resim {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.kucuk-resim {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.form-resim {
+    display: block;
+    width: 160px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}

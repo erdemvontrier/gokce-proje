@@ -1,0 +1,38 @@
+﻿@model IEnumerable<UrunKarti>
+@{
+    ViewData["Title"] = "Ürün yönetimi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Ürün yönetimi</h1>
+    <a class="btn btn-primary" asp-action="Form">Yeni ürün</a>
+</div>
+
+<div class="kutu">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th></th><th>Kod</th><th>Ürün</th><th>Kategori</th><th class="text-end">Fiyat</th><th class="text-end">Stok</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (u.ResimId != null)
+                            {
+                                <img class="kucuk-resim" src="@Url.Action("Goster", "Resim", new { id = u.ResimId })" alt="" />
+                            }
+                        </td>
+                        <td class="text-nowrap">@u.UrunKodu</td>
+                        <td>@u.UrunAdi</td>
+                        <td>@u.KategoriAdi</td>
+                        <td class="text-end text-nowrap">@u.DuzineFiyati.ToString("N2") TL</td>
+                        <td class="text-end">@u.ToplamStok</td>
+                        <td class="text-end"><a asp-action="Form" asp-route-id="@u.UrunId">Düzenle</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

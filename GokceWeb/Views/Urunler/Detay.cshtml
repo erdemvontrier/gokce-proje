@@ -6,6 +6,12 @@
 <a asp-action="Index">Ürünlere dön</a>
 
 <div class="kutu mt-3">
+
+    @if (Model.ResimId != null)
+    {
+        <img class="detay-resim" src="@Url.Action("Goster", "Resim", new { id = Model.ResimId })" alt="@Model.UrunAdi" />
+    }
+
     <small class="text-muted">@Model.KategoriAdi, @Model.UrunKodu</small>
     <h1 class="h3 mt-1">@Model.UrunAdi</h1>
     <p class="fs-4 fw-bold">@Model.DuzineFiyati.ToString("N2") TL / düzine</p>
