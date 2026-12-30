@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
+using GokceWeb.Veri;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace GokceWeb.Controllers;
 
@@ -21,20 +24,24 @@ public class UrunYonetimiController : Controller
     }
 
     // Ürün listesi
+    // Ürün listesi
     public async Task<IActionResult> Index()
     {
         using var db = new SqlConnection(_baglanti);
 
         var urunler = await db.QueryAsync<UrunKarti>("""
-            SELECT u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati,
+            SELECT u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati, u.Aktif,
                    ISNULL(SUM(v.StokDuzine), 0) AS ToplamStok,
                    (SELECT MAX(r.ResimId) FROM UrunResimleri r WHERE r.UrunId = u.UrunId) AS ResimId
             FROM Urunler u
             JOIN Kategoriler k ON k.KategoriId = u.KategoriId
             LEFT JOIN UrunVaryantlari v ON v.UrunId = u.UrunId
-            GROUP BY u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati
-            ORDER BY u.UrunAdi
+            GROUP BY u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati, u.Aktif
+            ORDER BY u.Aktif DESC, u.UrunAdi
             """);
+
+        ViewData["Kategoriler"] = (await db.QueryAsync<Kategori>(
+            "SELECT KategoriId, KategoriAdi FROM Kategoriler ORDER BY KategoriAdi")).ToList();
 
         return View(urunler);
     }
@@ -94,8 +101,8 @@ public class UrunYonetimiController : Controller
         var fiyat = 0m;
         if (ModelState.IsValid)
         {
-            fiyat = decimal.Parse(form.Fiyat.Replace(',', '.'), CultureInfo.InvariantCulture);
-            if (fiyat <= 0) ModelState.AddModelError("Fiyat", "Fiyat sıfırdan büyük olmalı.");
+            if (!Para.Coz(form.Fiyat, out fiyat) || fiyat <= 0)
+                ModelState.AddModelError("Fiyat", "Fiyatı 240 veya 240,50 biçiminde, sıfırdan büyük yazın.");
         }
 
         if (!ModelState.IsValid) return await FormaDon(db, form);
@@ -147,6 +154,92 @@ public class UrunYonetimiController : Controller
         }
 
         TempData["Mesaj"] = $"{form.UrunAdi} kaydedildi.";
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> KategoriEkle(string? ad)
+    {
+        ad = ad?.Trim();
+        if (string.IsNullOrEmpty(ad) || ad.Length > 50)
+        {
+            TempData["Hata"] = "Kategori adını yazın (en çok 50 karakter).";
+            return RedirectToAction("Index");
+        }
+
+        using var db = new SqlConnection(_baglanti);
+        try
+        {
+            await db.ExecuteAsync("INSERT INTO Kategoriler (KategoriAdi) VALUES (@ad)", new { ad });
+            TempData["Mesaj"] = $"{ad} kategorisi eklendi.";
+        }
+        catch (SqlException hata) when (hata.Number is 2627 or 2601)
+        {
+            TempData["Hata"] = "Bu kategori zaten var.";
+        }
+
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DurumDegistir(int id)
+    {
+        using var db = new SqlConnection(_baglanti);
+
+        var yeniDurum = await db.ExecuteScalarAsync<bool?>("""
+            UPDATE Urunler
+            SET Aktif = CASE WHEN Aktif = 1 THEN 0 ELSE 1 END
+            OUTPUT INSERTED.Aktif
+            WHERE UrunId = @id
+            """, new { id });
+
+        if (yeniDurum == null) return NotFound();
+
+        // Ürün pasife alındıysa sepetlerde bekleyen kalemlerini temizle
+        if (!yeniDurum.Value)
+        {
+            await db.ExecuteAsync("""
+                DELETE s
+                FROM SepetKalemleri s
+                JOIN UrunVaryantlari v ON v.VaryantId = s.VaryantId
+                WHERE v.UrunId = @id
+                """, new { id });
+        }
+
+        TempData["Mesaj"] = yeniDurum.Value ? "Ürün tekrar satışa açıldı." : "Ürün pasife alındı.";
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> TopluFiyatGuncelle(int? kategoriId, string? oran)
+    {
+        oran = oran?.Trim() ?? "";
+        if (!Regex.IsMatch(oran, @"^-?[0-9]{1,3}([.,][0-9]{1,2})?$"))
+        {
+            TempData["Hata"] = "Oranı sayı olarak yazın (örnek: 10 veya -5,5).";
+            return RedirectToAction("Index");
+        }
+
+        var yuzde = decimal.Parse(oran.Replace(',', '.'), CultureInfo.InvariantCulture);
+        if (yuzde == 0 || yuzde <= -100 || yuzde > 500)
+        {
+            TempData["Hata"] = "Oran -99 ile 500 arasında ve sıfırdan farklı olmalı.";
+            return RedirectToAction("Index");
+        }
+
+        using var db = new SqlConnection(_baglanti);
+
+        var degisen = await db.ExecuteAsync("""
+            UPDATE Urunler
+            SET DuzineFiyati = ROUND(DuzineFiyati * (1 + @yuzde / 100.0), 2)
+            WHERE (@kategoriId IS NULL OR KategoriId = @kategoriId)
+              AND ROUND(DuzineFiyati * (1 + @yuzde / 100.0), 2) > 0
+            """, new { kategoriId, yuzde });
+
+        TempData["Mesaj"] = degisen > 0
+            ? $"{degisen} ürünün fiyatı %{(yuzde > 0 ? "+" : "")}{yuzde} güncellendi."
+            : "Güncellenecek ürün bulunamadı.";
+
         return RedirectToAction("Index");
     }
 

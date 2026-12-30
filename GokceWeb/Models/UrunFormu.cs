@@ -15,7 +15,7 @@ public class UrunFormu
     public string UrunAdi { get; set; } = "";
 
     [Required(ErrorMessage = "Fiyatı yazın.")]
-    [RegularExpression(@"\d{1,8}([.,]\d{1,2})?", ErrorMessage = "Fiyatı 240 veya 240,50 biçiminde yazın.")]
+    [RegularExpression(@"^[0-9]{1,8}([.,][0-9]{1,2})?$", ErrorMessage = "Fiyatı 240 veya 240,50 biçiminde yazın.")]
     public string Fiyat { get; set; } = "";
 
     [Range(1, int.MaxValue, ErrorMessage = "Kategori seçin.")]

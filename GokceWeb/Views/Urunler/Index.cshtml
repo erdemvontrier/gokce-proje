@@ -1,40 +1,77 @@
 ﻿@model IEnumerable<UrunKarti>
 @{
     ViewData["Title"] = "Ürünler";
+    var kategoriler = (List<Kategori>)ViewData["Kategoriler"]!;
+    var seciliKategori = (int?)ViewData["KategoriId"];
+    var ara = (string?)ViewData["Ara"];
 }
 
-<h1 class="mb-4">Ürünler</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Ürünler</h1>
 
-<div class="row g-3">
-    @foreach (var u in Model)
+    <form method="get" asp-action="Index" class="d-flex gap-2">
+        @if (seciliKategori != null)
+        {
+            <input type="hidden" name="kategoriId" value="@seciliKategori" />
+        }
+        <input type="search" name="ara" value="@ara" class="form-control form-control-sm"
+               placeholder="Ürün adı veya kodu..." style="width: 220px" />
+        <button class="btn btn-primary btn-sm">Ara</button>
+        @if (ara != null || seciliKategori != null)
+        {
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Temizle</a>
+        }
+    </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-sm @(seciliKategori == null ? "btn-primary" : "btn-outline-primary")"
+       asp-action="Index" asp-route-ara="@ara">Hepsi</a>
+    @foreach (var k in kategoriler)
     {
-        <div class="col-6 col-md-4 col-lg-3">
-            <div class="card h-100">
+        <a class="btn btn-sm @(seciliKategori == k.KategoriId ? "btn-primary" : "btn-outline-primary")"
+           asp-action="Index" asp-route-kategoriId="@k.KategoriId" asp-route-ara="@ara">@k.KategoriAdi</a>
+    }
+</div>
 
-                @if (u.ResimId != null)
-                {
-                    <img class="urun-resim" src="@Url.Action("Goster", "Resim", new { id = u.ResimId })" alt="@u.UrunAdi" />
-                }
-                else
-                {
-                    <div class="urun-resim resim-yok">Fotoğraf yok</div>
-                }
-                <div class="card-body">
-                    <small class="text-muted">@u.KategoriAdi, @u.UrunKodu</small>
-                    <h5 class="card-title mt-1">
-                        <a class="stretched-link text-reset text-decoration-none" asp-action="Detay" asp-route-id="@u.UrunId">@u.UrunAdi</a>
-                    </h5>
-                    <p class="fw-bold mb-1">@u.DuzineFiyati.ToString("N2") TL / düzine</p>
-                    @if (u.ToplamStok > 0)
+@if (!Model.Any())
+{
+    <div class="kutu">
+        <p class="mb-0">Aramanıza uygun ürün bulunamadı.</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var u in Model)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card h-100">
+                    @if (u.ResimId != null)
                     {
-                        <span class="text-success">Stokta @u.ToplamStok düzine</span>
+                        <img class="urun-resim" src="@Url.Action("Goster", "Resim", new { id = u.ResimId })" alt="@u.UrunAdi" />
                     }
                     else
                     {
-                        <span class="text-danger">Stokta yok</span>
+                        <div class="urun-resim resim-yok">Fotoğraf yok</div>
                     }
+                    <div class="card-body">
+                        <small class="text-muted">@u.KategoriAdi, @u.UrunKodu</small>
+                        <h5 class="card-title mt-1">
+                            <a class="stretched-link text-reset text-decoration-none" asp-action="Detay" asp-route-id="@u.UrunId">@u.UrunAdi</a>
+                        </h5>
+                        <p class="fw-bold mb-1">@u.DuzineFiyati.ToString("N2") TL / düzine</p>
+                        @if (u.ToplamStok > 0)
+                        {
+                            <span class="text-success">Stokta @u.ToplamStok düzine</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger">Stokta yok</span>
+                        }
+                    </div>
                 </div>
             </div>
-        </div>
-    }
-</div>
+        }
+    </div>
+}
