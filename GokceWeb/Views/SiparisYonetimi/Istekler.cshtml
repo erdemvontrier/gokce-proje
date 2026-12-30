@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Istek>
+@{
+    ViewData["Title"] = "Düzine istekleri";
+}
+
+<h1 class="mb-3">Düzine istekleri</h1>
+
+<div class="kutu">
+    @if (!Model.Any())
+    {
+        <p class="mb-0">Henüz istek yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Firma</th><th>Ürün</th><th class="text-end">İstenen</th><th class="text-end">Stok</th><th>Tarih</th><th>Durum</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model)
+                    {
+                        <tr>
+                            <td>@i.FirmaAdi</td>
+                            <td>
+                                <a asp-controller="Stok" asp-action="Index" asp-route-id="@i.UrunId">@i.UrunAdi</a>
+                                <div class="text-muted small">@i.RenkAdi, @i.BedenAdi</div>
+                            </td>
+                            <td class="text-end">@i.Duzine</td>
+                            <td class="text-end">@i.StokDuzine</td>
+                            <td class="text-nowrap">@i.Tarih.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                @if (i.Durum == "Bekliyor")
+                                {
+                                    <form asp-action="IstekCevapla" asp-route-id="@i.IstekId" method="post" class="d-flex gap-2">
+                                        <button name="onay" value="true" class="btn btn-primary btn-sm">Onayla</button>
+                                        <button name="onay" value="false" class="btn btn-outline-secondary btn-sm">Reddet</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    @i.Durum
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="form-text">Onaylamak stoğu artırmaz. Mal gelince ürün adına tıklayıp stoğu ekleyin.</div>
+    }
+</div>

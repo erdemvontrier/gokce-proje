@@ -1,0 +1,95 @@
+﻿@model FirmaDetay
+@{
+    ViewData["Title"] = Model.FirmaAdi;
+}
+
+<p><a asp-action="Index">Firmalara dön</a></p>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">@Model.FirmaAdi</h1>
+    <a class="btn btn-outline-primary" asp-action="Form" asp-route-id="@Model.FirmaId">Bilgileri düzenle</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="kutu h-100">
+            <div>Bakiye</div>
+            <div class="h2 mb-1 @(Model.Bakiye < 0 ? "text-danger" : "text-success")">@Model.Bakiye.ToString("N2") TL</div>
+            <div class="text-muted mb-3">Borç limiti: @(Model.BorcLimiti == null ? "Sınırsız" : $"{Model.BorcLimiti:N2} TL")</div>
+
+            <h2 class="h5">Ödeme gir</h2>
+            <form asp-action="OdemeEkle" asp-route-id="@Model.FirmaId" method="post">
+                <label for="tutar" class="form-label">Tutar (TL)</label>
+                <input id="tutar" name="tutar" inputmode="decimal" required class="form-control" autocomplete="off" />
+                <label for="aciklama" class="form-label mt-2">Açıklama</label>
+                <input id="aciklama" name="aciklama" maxlength="200" class="form-control" placeholder="Ödeme" />
+                <button class="btn btn-primary mt-3">Ödemeyi kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="kutu h-100">
+            <h2 class="h5">Giriş hesapları</h2>
+            @if (Model.Hesaplar.Count == 0)
+            {
+                <p>Bu firma henüz siteye giremiyor. Aşağıdan hesap açın.</p>
+            }
+            else
+            {
+                @foreach (var h in Model.Hesaplar)
+                {
+                    <details class="mb-2">
+                        <summary class="text-break">@h.Eposta</summary>
+                        <form asp-action="HesapGuncelle" asp-route-id="@Model.FirmaId" method="post" class="my-3">
+                            <input type="hidden" name="kullaniciId" value="@h.KullaniciId" />
+                            <label for="eposta-@h.KullaniciId" class="form-label">E-posta</label>
+                            <input id="eposta-@h.KullaniciId" name="eposta" type="email" value="@h.Eposta" maxlength="150" required class="form-control" autocomplete="off" />
+                            <label for="sifre-@h.KullaniciId" class="form-label mt-2">Yeni şifre</label>
+                            <input id="sifre-@h.KullaniciId" name="sifre" type="password" minlength="8" class="form-control" autocomplete="new-password" />
+                            <div class="form-text">Boş bırakırsanız şifre değişmez.</div>
+                            <button class="btn btn-primary mt-2">Hesabı kaydet</button>
+                        </form>
+                    </details>
+                }
+            }
+
+            <h2 class="h5">Yeni hesap</h2>
+            <form asp-action="HesapAc" asp-route-id="@Model.FirmaId" method="post">
+                <label for="eposta" class="form-label">E-posta</label>
+                <input id="eposta" name="eposta" type="email" maxlength="150" required class="form-control" autocomplete="off" />
+                <label for="sifre" class="form-label mt-2">Şifre (en az 8 karakter)</label>
+                <input id="sifre" name="sifre" type="password" minlength="8" required class="form-control" autocomplete="new-password" />
+                <button class="btn btn-primary mt-3">Hesap aç</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="kutu">
+    <h2 class="h5">Hesap hareketleri</h2>
+    @if (Model.Hareketler.Count == 0)
+    {
+        <p class="mb-0">Henüz hareket yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr><th>Tarih</th><th>Açıklama</th><th class="text-end">Tutar</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.Hareketler)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@h.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@h.Aciklama</td>
+                            <td class="text-end text-nowrap @(h.Tutar < 0 ? "text-danger" : "text-success")">@h.Tutar.ToString("N2") TL</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

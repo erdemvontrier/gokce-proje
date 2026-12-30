@@ -1,0 +1,47 @@
+﻿@model IEnumerable<SiparisOzeti>
+@{
+    ViewData["Title"] = "Siparişler";
+    var secili = (string?)ViewData["Durum"];
+    string[] durumlar = ["Yeni", "Hazırlanıyor", "Teslim edildi", "İptal"];
+}
+
+<h1 class="mb-3">Siparişler</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm @(secili == null ? "btn-primary" : "btn-outline-primary")" asp-action="Index">Hepsi</a>
+    @foreach (var d in durumlar)
+    {
+        <a class="btn btn-sm @(secili == d ? "btn-primary" : "btn-outline-primary")" asp-action="Index" asp-route-durum="@d">@d</a>
+    }
+</div>
+
+<div class="kutu">
+    @if (!Model.Any())
+    {
+        <p class="mb-0">Bu durumda sipariş yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>No</th><th>Firma</th><th>Tarih</th><th>Durum</th><th class="text-end">Düzine</th><th class="text-end">Tutar</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>@s.SiparisId</td>
+                            <td>@s.FirmaAdi</td>
+                            <td class="text-nowrap">@s.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="@(s.Durum == "Yeni" ? "fw-bold" : "")">@s.Durum</td>
+                            <td class="text-end">@s.ToplamDuzine</td>
+                            <td class="text-end text-nowrap">@s.ToplamTutar.ToString("N2") TL</td>
+                            <td class="text-end"><a asp-action="Detay" asp-route-id="@s.SiparisId">Aç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

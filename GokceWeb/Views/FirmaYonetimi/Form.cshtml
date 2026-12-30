@@ -1,0 +1,30 @@
+﻿@model FirmaFormu
+@{
+    var baslik = Model.FirmaId == 0 ? "Yeni firma" : "Firmayı düzenle";
+    ViewData["Title"] = baslik;
+}
+
+<p><a asp-action="Index">Firmalara dön</a></p>
+
+<div class="kutu mx-auto" style="max-width: 480px">
+    <h1 class="h4 mb-3">@baslik</h1>
+
+    <form asp-action="Kaydet" method="post">
+        <input type="hidden" asp-for="FirmaId" />
+
+        <label asp-for="FirmaAdi" class="form-label">Firma adı</label>
+        <input asp-for="FirmaAdi" class="form-control" />
+        <span asp-validation-for="FirmaAdi" class="text-danger"></span>
+
+        <label asp-for="Telefon" class="form-label mt-3">Telefon</label>
+        <input asp-for="Telefon" type="tel" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+
+        <label asp-for="BorcLimiti" class="form-label mt-3">Borç limiti (TL)</label>
+        <input asp-for="BorcLimiti" class="form-control" inputmode="decimal" />
+        <div class="form-text">Boş bırakırsanız sınır olmaz.</div>
+        <span asp-validation-for="BorcLimiti" class="text-danger"></span>
+
+        <button class="btn btn-primary w-100 mt-4">Kaydet</button>
+    </form>
+</div>

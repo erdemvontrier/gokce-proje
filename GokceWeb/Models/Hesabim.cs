@@ -12,6 +12,7 @@ public class HesabimSayfasi
 public class SiparisOzeti
 {
     public int SiparisId { get; set; }
+    public string FirmaAdi { get; set; } = "";
     public DateTime Tarih { get; set; }
     public string Durum { get; set; } = "";
     public int ToplamDuzine { get; set; }
@@ -38,6 +39,10 @@ public class CariHareket
 
 public class Istek
 {
+    public int IstekId { get; set; }
+    public int UrunId { get; set; }
+    public int StokDuzine { get; set; }
+    public string FirmaAdi { get; set; } = "";
     public string UrunAdi { get; set; } = "";
     public string RenkAdi { get; set; } = "";
     public string BedenAdi { get; set; } = "";

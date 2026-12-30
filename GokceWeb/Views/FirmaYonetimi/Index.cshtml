@@ -1,0 +1,31 @@
+﻿@model IEnumerable<FirmaSatiri>
+@{
+    ViewData["Title"] = "Firmalar";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Firmalar</h1>
+    <a class="btn btn-primary" asp-action="Form">Yeni firma</a>
+</div>
+
+<div class="kutu">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th>Firma</th><th>Telefon</th><th class="text-end">Borç limiti</th><th class="text-end">Bakiye</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td>@f.FirmaAdi</td>
+                        <td class="text-nowrap">@f.Telefon</td>
+                        <td class="text-end text-nowrap">@(f.BorcLimiti == null ? "Sınırsız" : $"{f.BorcLimiti:N2} TL")</td>
+                        <td class="text-end text-nowrap @(f.Bakiye < 0 ? "text-danger" : "text-success")">@f.Bakiye.ToString("N2") TL</td>
+                        <td class="text-end"><a asp-action="Detay" asp-route-id="@f.FirmaId">Aç</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

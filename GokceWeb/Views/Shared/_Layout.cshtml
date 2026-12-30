@@ -9,7 +9,7 @@
 </head>
 <body>
     <header class="ust-menu mb-4">
-        <div class="container d-flex align-items-center gap-4 py-3">
+        <div class="container d-flex flex-wrap align-items-center column-gap-4 row-gap-2 py-3">
             <a class="logo" asp-controller="Urunler" asp-action="Index">Gökçe Toptancılık</a>
             <a class="menu-link" asp-controller="Urunler" asp-action="Index">Ürünler</a>
 
@@ -21,7 +21,10 @@
 
             @if (User.IsInRole("Yonetici"))
             {
+                <a class="menu-link" asp-controller="SiparisYonetimi" asp-action="Index">Siparişler <span id="siparis-sayisi" class="rozet" hidden></span></a>
+                <a class="menu-link" asp-controller="SiparisYonetimi" asp-action="Istekler">İstekler <span id="istek-sayisi" class="rozet" hidden></span></a>
                 <a class="menu-link" asp-controller="UrunYonetimi" asp-action="Index">Ürün yönetimi</a>
+                <a class="menu-link" asp-controller="FirmaYonetimi" asp-action="Index">Firmalar</a>
             }
 
             @if (User.Identity!.IsAuthenticated)
@@ -49,6 +52,12 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @if (User.IsInRole("Yonetici"))
+    {
+        <script src="~/js/bildirim.js" asp-append-version="true"></script>
+    }
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

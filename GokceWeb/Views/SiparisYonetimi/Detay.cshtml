@@ -1,0 +1,53 @@
+﻿@model SiparisOzeti
+@{
+    ViewData["Title"] = $"Sipariş {Model.SiparisId}";
+    var sonraki = Model.Durum == "Yeni" ? "Hazırlanıyor" : "Teslim edildi";
+}
+
+<p><a asp-action="Index">Siparişlere dön</a></p>
+
+<div class="kutu">
+    <h1 class="h3">Sipariş @Model.SiparisId</h1>
+    <p>@Model.FirmaAdi, @Model.Tarih.ToString("dd.MM.yyyy HH:mm")<br />Durum: <strong>@Model.Durum</strong></p>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Ürün</th><th class="text-end">Düzine</th><th class="text-end">Fiyat</th><th class="text-end">Tutar</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Satirlar)
+                {
+                    <tr>
+                        <td>
+                            @s.UrunAdi
+                            <div class="text-muted small">@s.RenkAdi, @s.BedenAdi</div>
+                        </td>
+                        <td class="text-end">@s.Duzine</td>
+                        <td class="text-end text-nowrap">@s.DuzineFiyati.ToString("N2") TL</td>
+                        <td class="text-end text-nowrap">@s.Tutar.ToString("N2") TL</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="h4 text-end">Toplam: @Model.ToplamTutar.ToString("N2") TL</div>
+
+    @if (Model.Durum is "Yeni" or "Hazırlanıyor")
+    {
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+            <form asp-action="DurumDegistir" asp-route-id="@Model.SiparisId" method="post"
+                  onsubmit="return confirm('Sipariş iptal edilsin mi? Stok ve borç geri alınır, sipariş yeniden açılamaz.')">
+                <input type="hidden" name="eskiDurum" value="@Model.Durum" />
+                <input type="hidden" name="yeniDurum" value="İptal" />
+                <button class="btn btn-outline-danger">Siparişi iptal et</button>
+            </form>
+            <form asp-action="DurumDegistir" asp-route-id="@Model.SiparisId" method="post">
+                <input type="hidden" name="eskiDurum" value="@Model.Durum" />
+                <input type="hidden" name="yeniDurum" value="@sonraki" />
+                <button class="btn btn-primary">@(Model.Durum == "Yeni" ? "Hazırlamaya başla" : "Teslim edildi yap")</button>
+            </form>
+        </div>
+    }
+</div>
