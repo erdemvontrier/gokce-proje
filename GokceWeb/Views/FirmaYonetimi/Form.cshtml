@@ -6,7 +6,7 @@
 
 <p><a asp-action="Index">Firmalara dön</a></p>
 
-<div class="kutu mx-auto" style="max-width: 480px">
+<div class="kutu mx-auto" style="max-width: 560px">
     <h1 class="h4 mb-3">@baslik</h1>
 
     <form asp-action="Kaydet" method="post">
@@ -16,9 +16,39 @@
         <input asp-for="FirmaAdi" class="form-control" />
         <span asp-validation-for="FirmaAdi" class="text-danger"></span>
 
-        <label asp-for="Telefon" class="form-label mt-3">Telefon</label>
-        <input asp-for="Telefon" type="tel" class="form-control" />
-        <span asp-validation-for="Telefon" class="text-danger"></span>
+        <label asp-for="YetkiliAdi" class="form-label mt-3">Firma sahibi / Yetkili kişi</label>
+        <input asp-for="YetkiliAdi" class="form-control" />
+        <span asp-validation-for="YetkiliAdi" class="text-danger"></span>
+
+        <div class="row g-2 mt-2">
+            <div class="col-md-6">
+                <label asp-for="Telefon" class="form-label">Telefon</label>
+                <input asp-for="Telefon" type="tel" class="form-control" />
+                <span asp-validation-for="Telefon" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="VergiNo" class="form-label">Vergi no / TCKN</label>
+                <input asp-for="VergiNo" class="form-control" />
+                <span asp-validation-for="VergiNo" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row g-2 mt-2">
+            <div class="col-md-6">
+                <label asp-for="Sehir" class="form-label">Şehir</label>
+                <input asp-for="Sehir" class="form-control" />
+                <span asp-validation-for="Sehir" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Ilce" class="form-label">İlçe</label>
+                <input asp-for="Ilce" class="form-control" />
+                <span asp-validation-for="Ilce" class="text-danger"></span>
+            </div>
+        </div>
+
+        <label asp-for="Adres" class="form-label mt-3">Tam adres</label>
+        <textarea asp-for="Adres" rows="2" class="form-control"></textarea>
+        <span asp-validation-for="Adres" class="text-danger"></span>
 
         <label asp-for="BorcLimiti" class="form-label mt-3">Borç limiti (TL)</label>
         <input asp-for="BorcLimiti" class="form-control" inputmode="decimal" />

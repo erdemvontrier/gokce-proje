@@ -25,7 +25,7 @@ public class FirmaYonetimiController : Controller
         using var db = new SqlConnection(_baglanti);
 
         var firmalar = await db.QueryAsync<FirmaSatiri>("""
-            SELECT b.FirmaId, b.FirmaAdi, f.Telefon, b.BorcLimiti, b.Bakiye
+            SELECT b.FirmaId, b.FirmaAdi, f.YetkiliAdi, f.Telefon, f.Sehir, f.Ilce, b.BorcLimiti, b.Bakiye
             FROM vw_FirmaBakiye b
             JOIN Firmalar f ON f.FirmaId = b.FirmaId
             ORDER BY b.Bakiye
@@ -42,7 +42,7 @@ public class FirmaYonetimiController : Controller
         using var db = new SqlConnection(_baglanti);
 
         var form = await db.QuerySingleOrDefaultAsync<FirmaFormu>("""
-            SELECT FirmaId, FirmaAdi, Telefon,
+            SELECT FirmaId, FirmaAdi, YetkiliAdi, Telefon, Sehir, Ilce, Adres, VergiNo,
                    REPLACE(CONVERT(VARCHAR(20), BorcLimiti), '.', ',') AS BorcLimiti
             FROM Firmalar
             WHERE FirmaId = @id
@@ -72,18 +72,20 @@ public class FirmaYonetimiController : Controller
             if (form.FirmaId == 0)
             {
                 form.FirmaId = await db.ExecuteScalarAsync<int>("""
-                    INSERT INTO Firmalar (FirmaAdi, Telefon, BorcLimiti)
+                    INSERT INTO Firmalar (FirmaAdi, YetkiliAdi, Telefon, Sehir, Ilce, Adres, VergiNo, BorcLimiti)
                     OUTPUT INSERTED.FirmaId
-                    VALUES (@FirmaAdi, @Telefon, @limit)
-                    """, new { form.FirmaAdi, form.Telefon, limit });
+                    VALUES (@FirmaAdi, @YetkiliAdi, @Telefon, @Sehir, @Ilce, @Adres, @VergiNo, @limit)
+                    """, new { form.FirmaAdi, form.YetkiliAdi, form.Telefon, form.Sehir, form.Ilce, form.Adres, form.VergiNo, limit });
             }
             else
             {
                 var degisen = await db.ExecuteAsync("""
                     UPDATE Firmalar
-                    SET FirmaAdi = @FirmaAdi, Telefon = @Telefon, BorcLimiti = @limit
+                    SET FirmaAdi = @FirmaAdi, YetkiliAdi = @YetkiliAdi, Telefon = @Telefon,
+                        Sehir = @Sehir, Ilce = @Ilce, Adres = @Adres, VergiNo = @VergiNo,
+                        BorcLimiti = @limit
                     WHERE FirmaId = @FirmaId
-                    """, new { form.FirmaAdi, form.Telefon, limit, form.FirmaId });
+                    """, new { form.FirmaAdi, form.YetkiliAdi, form.Telefon, form.Sehir, form.Ilce, form.Adres, form.VergiNo, limit, form.FirmaId });
 
                 if (degisen == 0) return NotFound();
             }
@@ -104,7 +106,7 @@ public class FirmaYonetimiController : Controller
         using var db = new SqlConnection(_baglanti);
 
         var firma = await db.QuerySingleOrDefaultAsync<FirmaDetay>("""
-            SELECT b.FirmaId, b.FirmaAdi, f.Telefon, b.BorcLimiti, b.Bakiye
+            SELECT b.FirmaId, b.FirmaAdi, f.YetkiliAdi, f.Telefon, f.Sehir, f.Ilce, f.Adres, f.VergiNo, b.BorcLimiti, b.Bakiye
             FROM vw_FirmaBakiye b
             JOIN Firmalar f ON f.FirmaId = b.FirmaId
             WHERE b.FirmaId = @id
