@@ -22,7 +22,7 @@
         </div>
         <div class="col-md-3">
             <div class="text-muted small">Şehir / İlçe</div>
-            <div>
+            <div>   
                 @(string.IsNullOrWhiteSpace(Model.Sehir) && string.IsNullOrWhiteSpace(Model.Ilce)
                 ? "—"
                 : string.Join(" / ", new[] { Model.Sehir, Model.Ilce }.Where(x => !string.IsNullOrWhiteSpace(x))))
