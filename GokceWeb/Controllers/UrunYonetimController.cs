@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using GokceWeb.Veri;
-using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace GokceWeb.Controllers;

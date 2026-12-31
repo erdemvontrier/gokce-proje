@@ -114,16 +114,32 @@ IF OBJECT_ID('UrunResimleri') IS NULL
         CONSTRAINT FK_Resim_Urunler FOREIGN KEY (UrunId) REFERENCES Urunler(UrunId)
     );
 GO
-
 -- FİRMALAR
 IF OBJECT_ID('Firmalar') IS NULL
     CREATE TABLE Firmalar (
         FirmaId    INT IDENTITY(1,1) PRIMARY KEY,
         FirmaAdi   NVARCHAR(100) NOT NULL UNIQUE,
+        YetkiliAdi NVARCHAR(100) NULL,
         Telefon    VARCHAR(20) NULL,
+        Sehir      NVARCHAR(50) NULL,
+        Ilce       NVARCHAR(50) NULL,
+        Adres      NVARCHAR(300) NULL,
+        VergiNo    VARCHAR(20) NULL,
         BorcLimiti DECIMAL(12,2) NULL CHECK (BorcLimiti >= 0)
     );
 GO
+IF COL_LENGTH('Firmalar', 'YetkiliAdi') IS NULL
+    ALTER TABLE Firmalar ADD YetkiliAdi NVARCHAR(100) NULL;
+IF COL_LENGTH('Firmalar', 'Sehir') IS NULL
+    ALTER TABLE Firmalar ADD Sehir NVARCHAR(50) NULL;
+IF COL_LENGTH('Firmalar', 'Ilce') IS NULL
+    ALTER TABLE Firmalar ADD Ilce NVARCHAR(50) NULL;
+IF COL_LENGTH('Firmalar', 'Adres') IS NULL
+    ALTER TABLE Firmalar ADD Adres NVARCHAR(300) NULL;
+IF COL_LENGTH('Firmalar', 'VergiNo') IS NULL
+    ALTER TABLE Firmalar ADD VergiNo VARCHAR(20) NULL;
+GO
+
 IF NOT EXISTS (SELECT 1 FROM Firmalar)
     INSERT INTO Firmalar (FirmaAdi, Telefon, BorcLimiti)
     VALUES (N'Örnek Market', '0555 000 00 01', 50000),
