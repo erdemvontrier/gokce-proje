@@ -3,20 +3,25 @@
     ViewData["Title"] = "Giriş";
 }
 
-<div class="kutu mx-auto" style="max-width: 420px">
-    <h1 class="h4 mb-3">Giriş yap</h1>
+<div class="d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 150px)">
+    <div class="kutu shadow-sm w-100 p-4" style="max-width: 420px">
+        <div class="text-center mb-4">
+            <div class="logo fs-3">Gökçe Toptancılık</div>
+            <div class="text-muted small">Bayi ve Yönetim Portalı</div>
+        </div>
 
-    <form method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
-        <label asp-for="Eposta" class="form-label">E-posta</label>
-        <input asp-for="Eposta" type="email" class="form-control" autocomplete="username" />
-        <span asp-validation-for="Eposta" class="text-danger"></span>
+            <label asp-for="Eposta" class="form-label">E-posta</label>
+            <input asp-for="Eposta" type="email" class="form-control" autocomplete="username" />
+            <span asp-validation-for="Eposta" class="text-danger"></span>
 
-        <label asp-for="Sifre" class="form-label mt-3">Şifre</label>
-        <input asp-for="Sifre" type="password" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Sifre" class="text-danger"></span>
+            <label asp-for="Sifre" class="form-label mt-3">Şifre</label>
+            <input asp-for="Sifre" type="password" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Sifre" class="text-danger"></span>
 
-        <button class="btn btn-primary w-100 mt-4">Giriş yap</button>
-    </form>
+            <button class="btn btn-primary w-100 mt-4">Giriş yap</button>
+        </form>
+    </div>
 </div>

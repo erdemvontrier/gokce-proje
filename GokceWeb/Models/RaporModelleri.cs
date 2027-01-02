@@ -2,6 +2,7 @@
 
 public class RaporSayfasi
 {
+    public int YeniSiparisSayisi { get; set; }
     public decimal ToplamAlacak { get; set; }
     public decimal BuAyCiro { get; set; }
     public int KritikStokSayisi { get; set; }
@@ -10,6 +11,7 @@ public class RaporSayfasi
     public List<AylikSatisSatiri> AylikSatislar { get; set; } = [];
     public List<StokDurumSatiri> KritikStoklar { get; set; } = [];
     public List<FirmaAlisSatiri> FirmaAlislari { get; set; } = [];
+    public List<SiparisOzeti> SonSiparisler { get; set; } = [];
 }
 
 public class EnCokSatanSatiri

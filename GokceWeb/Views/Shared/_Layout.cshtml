@@ -11,7 +11,10 @@
     <header class="ust-menu mb-4">
         <div class="container d-flex flex-wrap align-items-center column-gap-4 row-gap-2 py-3">
             <a class="logo" asp-controller="Urunler" asp-action="Index">Gökçe Toptancılık</a>
-            <a class="menu-link" asp-controller="Urunler" asp-action="Index">Ürünler</a>
+            @if (User.Identity!.IsAuthenticated)
+            {
+                <a class="menu-link" asp-controller="Urunler" asp-action="Index">Ürünler</a>
+            }
 
             @if (User.IsInRole("Firma"))
             {

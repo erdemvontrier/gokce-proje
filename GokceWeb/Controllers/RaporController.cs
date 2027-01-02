@@ -22,6 +22,10 @@ public class RaporController : Controller
 
         var sayfa = new RaporSayfasi();
 
+        // Yeni sipariş sayısı
+        sayfa.YeniSiparisSayisi = await db.ExecuteScalarAsync<int>(
+            "SELECT COUNT(*) FROM Siparisler WHERE Durum = N'Yeni'");
+
         // Eksi bakiyelerin toplamı = firmalardan toplam alacak
         sayfa.ToplamAlacak = await db.ExecuteScalarAsync<decimal>("""
             SELECT ISNULL(SUM(-Bakiye), 0)
@@ -98,6 +102,17 @@ public class RaporController : Controller
             WHERE s.Durum <> N'İptal'
             GROUP BY f.FirmaId, f.FirmaAdi
             ORDER BY ToplamAlis DESC
+            """)).ToList();
+
+        // Son 10 sipariş
+        sayfa.SonSiparisler = (await db.QueryAsync<SiparisOzeti>("""
+            SELECT TOP 10 s.SiparisId, f.FirmaAdi, s.Tarih, s.Durum,
+                   SUM(k.Duzine) AS ToplamDuzine, SUM(k.Tutar) AS ToplamTutar
+            FROM Siparisler s
+            JOIN Firmalar f         ON f.FirmaId   = s.FirmaId
+            JOIN SiparisKalemleri k ON k.SiparisId = s.SiparisId
+            GROUP BY s.SiparisId, f.FirmaAdi, s.Tarih, s.Durum
+            ORDER BY s.SiparisId DESC
             """)).ToList();
 
         return View(sayfa);

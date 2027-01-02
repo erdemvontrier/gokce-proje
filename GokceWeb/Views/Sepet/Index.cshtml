@@ -1,62 +1,215 @@
-﻿@model List<SepetSatiri>
+﻿@model RaporSayfasi
 @{
-    ViewData["Title"] = "Sepet";
-    var toplam = Model.Sum(s => s.Tutar);
-    var bakiye = (decimal)ViewData["Bakiye"]!;
+    ViewData["Title"] = "Raporlar";
 }
 
-<h1 class="mb-3">Sepet</h1>
+<h1 class="mb-3">Raporlar</h1>
 
-@if (Model.Count == 0)
-{
-    <div class="kutu">
-        <p>Sepetinizde ürün yok.</p>
-        <a class="btn btn-primary" asp-controller="Urunler" asp-action="Index">Ürünlere git</a>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <a asp-controller="SiparisYonetimi" asp-action="Index" asp-route-durum="Yeni" class="text-decoration-none text-reset">
+            <div class="kutu h-100">
+                <div class="text-muted">Yeni sipariş</div>
+                <div class="h3 mb-0">@Model.YeniSiparisSayisi</div>
+            </div>
+        </a>
     </div>
-}
-else
-{
-    <div class="kutu">
+    <div class="col-sm-6 col-lg-3">
+        <div class="kutu h-100">
+            <div class="text-muted">Bu ayki ciro</div>
+            <div class="h3 mb-0 text-success">@Model.BuAyCiro.ToString("N2") TL</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kutu h-100">
+            <div class="text-muted">Toplam alacak</div>
+            <div class="h3 mb-0 text-danger">@Model.ToplamAlacak.ToString("N2") TL</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kutu h-100">
+            <div class="text-muted">Kritik / tükenen varyant</div>
+            <div class="h3 mb-0">@Model.KritikStokSayisi</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="kutu h-100">
+            <h2 class="h5">Kritik ve tükenen stoklar</h2>
+            @if (Model.KritikStoklar.Count == 0)
+            {
+                <p class="mb-0 text-muted">Kritik seviyede ürün yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th>Ürün</th><th class="text-end">Stok</th><th>Durum</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.KritikStoklar)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Stok" asp-action="Index" asp-route-id="@s.UrunId">@s.UrunAdi</a>
+                                        <div class="text-muted small">@s.RenkAdi, @s.BedenAdi</div>
+                                    </td>
+                                    <td class="text-end">@s.StokDuzine</td>
+                                    <td class="@(s.StokDuzine == 0 ? "text-danger fw-bold" : "text-warning")">@s.StokDurumu</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="kutu h-100">
+            <h2 class="h5">Aylık satışlar</h2>
+            @if (Model.AylikSatislar.Count == 0)
+            {
+                <p class="mb-0 text-muted">Henüz satış yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th>Dönem</th><th class="text-end">Sipariş</th><th class="text-end">Ciro</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.AylikSatislar)
+                            {
+                                <tr>
+                                    <td>@a.Ay.ToString("00").@a.Yil</td>
+                                    <td class="text-end">@a.SiparisSayisi</td>
+                                    <td class="text-end text-nowrap">@a.Ciro.ToString("N2") TL</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="kutu h-100">
+            <h2 class="h5">En çok satanlar</h2>
+            @if (Model.EnCokSatanlar.Count == 0)
+            {
+                <p class="mb-0 text-muted">Henüz satış yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th>#</th><th>Ürün</th><th class="text-end">Düzine</th><th class="text-end">Ciro</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.EnCokSatanlar)
+                            {
+                                <tr>
+                                    <td>@e.Sira</td>
+                                    <td>
+                                        @e.UrunAdi
+                                        <div class="text-muted small">@e.RenkAdi, @e.BedenAdi</div>
+                                    </td>
+                                    <td class="text-end">@e.SatilanDuzine</td>
+                                    <td class="text-end text-nowrap">@e.Ciro.ToString("N2") TL</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="kutu h-100">
+            <h2 class="h5">Firmalara göre toplam alış</h2>
+            @if (Model.FirmaAlislari.Count == 0)
+            {
+                <p class="mb-0 text-muted">Henüz satış yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th>Firma</th><th class="text-end">Toplam alış</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var f in Model.FirmaAlislari)
+                            {
+                                <tr>
+                                    <td><a asp-controller="FirmaYonetimi" asp-action="Detay" asp-route-id="@f.FirmaId">@f.FirmaAdi</a></td>
+                                    <td class="text-end text-nowrap">@f.ToplamAlis.ToString("N2") TL</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="kutu mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Son siparişler</h2>
+        <a asp-controller="SiparisYonetimi" asp-action="Index" class="small">Tümünü gör</a>
+    </div>
+    @if (Model.SonSiparisler.Count == 0)
+    {
+        <p class="mb-0 text-muted">Henüz sipariş yok.</p>
+    }
+    else
+    {
         <div class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle mb-0">
                 <thead>
-                    <tr><th>Ürün</th><th>Düzine</th><th class="text-end">Fiyat</th><th class="text-end">Tutar</th><th></th></tr>
+                    <tr>
+                        <th>Sipariş</th>
+                        <th>Tarih</th>
+                        <th>Firma</th>
+                        <th>Durum</th>
+                        <th class="text-end">Düzine</th>
+                        <th class="text-end">Tutar</th>
+                    </tr>
                 </thead>
                 <tbody>
-                    @foreach (var s in Model)
+                    @foreach (var s in Model.SonSiparisler)
                     {
+                        var rozet = s.Durum switch
+                        {
+                            "Yeni" => "text-bg-primary",
+                            "Hazırlanıyor" => "text-bg-warning",
+                            "Teslim edildi" => "text-bg-success",
+                            _ => "text-bg-secondary"
+                        };
                         <tr>
-                            <td>
-                                <a asp-controller="Urunler" asp-action="Detay" asp-route-id="@s.UrunId">@s.UrunAdi</a>
-                                <div class="text-muted small">@s.RenkAdi, @s.BedenAdi</div>
-                                @if (s.Duzine > s.StokDuzine)
-                                {
-                                    <div class="text-danger small">Stokta yalnızca @s.StokDuzine düzine var</div>
-                                }
+                            <td class="text-nowrap">
+                                <a asp-controller="SiparisYonetimi" asp-action="Detay" asp-route-id="@s.SiparisId">#@s.SiparisId</a>
                             </td>
-                            <td>@s.Duzine</td>
-                            <td class="text-end">@s.DuzineFiyati.ToString("N2") TL</td>
-                            <td class="text-end">@s.Tutar.ToString("N2") TL</td>
-                            <td class="text-end">
-                                <form asp-action="Sil" method="post">
-                                    <input type="hidden" name="varyantId" value="@s.VaryantId" />
-                                    <button class="btn btn-outline-secondary btn-sm">Sil</button>
-                                </form>
-                            </td>
+                            <td class="text-nowrap">@s.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@s.FirmaAdi</td>
+                            <td><span class="badge rounded-pill @rozet">@s.Durum</span></td>
+                            <td class="text-end">@s.ToplamDuzine</td>
+                            <td class="text-end text-nowrap fw-semibold">@s.ToplamTutar.ToString("N2") TL</td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
-
-        <div class="text-end">
-            <div>Şu anki bakiyeniz: @bakiye.ToString("N2") TL</div>
-            <div class="h4 my-2">Toplam: @toplam.ToString("N2") TL</div>
-            <div class="text-muted mb-3">Siparişten sonra bakiyeniz: @((bakiye - toplam).ToString("N2")) TL</div>
-
-            <form asp-action="Onayla" method="post">
-                <button class="btn btn-primary">Siparişi onayla</button>
-            </form>
-        </div>
-    </div>
-}
+    }
+</div>
