@@ -22,9 +22,8 @@ public class UrunYonetimiController : Controller
         _baglanti = ayarlar.GetConnectionString("GokceDb")!;
     }
 
-    // Ürün listesi
-    // Ürün listesi
-    public async Task<IActionResult> Index()
+    // Ürün listesi (aktif ürünler veya arşiv)
+    public async Task<IActionResult> Index(bool arsiv = false)
     {
         using var db = new SqlConnection(_baglanti);
 
@@ -35,12 +34,16 @@ public class UrunYonetimiController : Controller
             FROM Urunler u
             JOIN Kategoriler k ON k.KategoriId = u.KategoriId
             LEFT JOIN UrunVaryantlari v ON v.UrunId = u.UrunId
+            WHERE u.Aktif = @aktif
             GROUP BY u.UrunId, u.UrunKodu, u.UrunAdi, k.KategoriAdi, u.DuzineFiyati, u.Aktif
-            ORDER BY u.Aktif DESC, u.UrunAdi
-            """);
+            ORDER BY u.UrunAdi
+            """, new { aktif = !arsiv });
 
         ViewData["Kategoriler"] = (await db.QueryAsync<Kategori>(
             "SELECT KategoriId, KategoriAdi FROM Kategoriler ORDER BY KategoriAdi")).ToList();
+        ViewData["Arsiv"] = arsiv;
+        ViewData["ArsivSayisi"] = await db.ExecuteScalarAsync<int>(
+            "SELECT COUNT(*) FROM Urunler WHERE Aktif = 0");
 
         return View(urunler);
     }
@@ -181,7 +184,7 @@ public class UrunYonetimiController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> DurumDegistir(int id)
+    public async Task<IActionResult> Arsivle(int id)
     {
         using var db = new SqlConnection(_baglanti);
 
@@ -194,7 +197,7 @@ public class UrunYonetimiController : Controller
 
         if (yeniDurum == null) return NotFound();
 
-        // Ürün pasife alındıysa sepetlerde bekleyen kalemlerini temizle
+        // Ürün arşive kaldırıldıysa sepetlerde bekleyen kalemlerini temizle
         if (!yeniDurum.Value)
         {
             await db.ExecuteAsync("""
@@ -205,8 +208,8 @@ public class UrunYonetimiController : Controller
                 """, new { id });
         }
 
-        TempData["Mesaj"] = yeniDurum.Value ? "Ürün tekrar satışa açıldı." : "Ürün pasife alındı.";
-        return RedirectToAction("Index");
+        TempData["Mesaj"] = yeniDurum.Value ? "Ürün arşivden çıkarıldı." : "Ürün arşive kaldırıldı.";
+        return RedirectToAction("Index", new { arsiv = yeniDurum.Value });
     }
 
     [HttpPost]
@@ -231,8 +234,9 @@ public class UrunYonetimiController : Controller
         var degisen = await db.ExecuteAsync("""
             UPDATE Urunler
             SET DuzineFiyati = ROUND(DuzineFiyati * (1 + @yuzde / 100.0), 2)
-            WHERE (@kategoriId IS NULL OR KategoriId = @kategoriId)
-              AND ROUND(DuzineFiyati * (1 + @yuzde / 100.0), 2) > 0
+            WHERE Aktif = 1
+            AND (@kategoriId IS NULL OR KategoriId = @kategoriId)
+            AND ROUND(DuzineFiyati * (1 + @yuzde / 100.0), 2) > 0
             """, new { kategoriId, yuzde });
 
         TempData["Mesaj"] = degisen > 0

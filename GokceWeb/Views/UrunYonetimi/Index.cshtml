@@ -1,7 +1,9 @@
 ﻿@model IEnumerable<UrunKarti>
 @{
-    ViewData["Title"] = "Ürün yönetimi";
+    var arsiv = (bool)(ViewData["Arsiv"] ?? false);
+    var arsivSayisi = (int)(ViewData["ArsivSayisi"] ?? 0);
     var kategoriler = (List<Kategori>)ViewData["Kategoriler"]!;
+    ViewData["Title"] = arsiv ? "Ürün arşivi" : "Ürün yönetimi";
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -9,66 +11,90 @@
     <a class="btn btn-primary" asp-action="Form">Yeni ürün</a>
 </div>
 
-<div class="kutu mb-4">
-    <details>
-        <summary class="fw-semibold">Toplu fiyat güncelle</summary>
-        <form asp-action="TopluFiyatGuncelle" method="post" class="d-flex flex-wrap align-items-end gap-2 mt-3"
-              onsubmit="return confirm('Seçili ürünlerin düzine fiyatları güncellensin mi?')">
-            <div>
-                <label for="kategoriId" class="form-label small mb-1">Kategori</label>
-                <select id="kategoriId" name="kategoriId" class="form-select form-select-sm" style="width: 180px">
-                    <option value="">Tüm kategoriler</option>
-                    @foreach (var k in kategoriler)
-                    {
-                        <option value="@k.KategoriId">@k.KategoriAdi</option>
-                    }
-                </select>
-            </div>
-            <div>
-                <label for="oran" class="form-label small mb-1">Oran (%)</label>
-                <input id="oran" name="oran" required inputmode="decimal"
-                       class="form-control form-control-sm" placeholder="Örn: 10 veya -5" style="width: 150px" />
-            </div>
-            <button class="btn btn-primary btn-sm">Uygula</button>
-            <div class="form-text w-100 mt-1">Zam için artı (ör. 15), indirim için eksi (ör. -10) yazın.</div>
-        </form>
-    </details>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm @(!arsiv ? "btn-primary" : "btn-outline-primary")" asp-action="Index">Aktif ürünler</a>
+    <a class="btn btn-sm @(arsiv ? "btn-primary" : "btn-outline-primary")" asp-action="Index" asp-route-arsiv="true">
+        Arşiv@(arsivSayisi > 0 ? $" ({arsivSayisi})" : "")
+    </a>
 </div>
 
-<div class="kutu">
-    <div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr><th></th><th>Kod</th><th>Ürün</th><th>Kategori</th><th class="text-end">Fiyat</th><th class="text-end">Stok</th><th>Durum</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var u in Model)
-                {
-                    <tr class="@(u.Aktif ? "" : "table-secondary text-muted")">
-                        <td>
-                            @if (u.ResimId != null)
-                            {
-                                <img class="kucuk-resim" src="@Url.Action("Goster", "Resim", new { id = u.ResimId })" alt="" />
-                            }
-                        </td>
-                        <td class="text-nowrap">@u.UrunKodu</td>
-                        <td>@u.UrunAdi</td>
-                        <td>@u.KategoriAdi</td>
-                        <td class="text-end text-nowrap">@u.DuzineFiyati.ToString("N2") TL</td>
-                        <td class="text-end">@u.ToplamStok</td>
-                        <td>@(u.Aktif ? "Aktif" : "Pasif")</td>
-                        <td class="text-end text-nowrap">
-                            <a class="me-3" asp-controller="Stok" asp-action="Index" asp-route-id="@u.UrunId">Stok</a>
-                            <a class="me-3" asp-action="Form" asp-route-id="@u.UrunId">Düzenle</a>
-                            <form asp-action="DurumDegistir" asp-route-id="@u.UrunId" method="post" class="d-inline">
-                                <button class="btn btn-link btn-sm p-0 @(u.Aktif ? "text-danger" : "text-success")">
-                                    @(u.Aktif ? "Pasife al" : "Aktif et")
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+@if (!arsiv)
+{
+    <div class="kutu mb-4">
+        <details>
+            <summary class="fw-semibold">Toplu fiyat güncelle</summary>
+            <form asp-action="TopluFiyatGuncelle" method="post" class="d-flex flex-wrap align-items-end gap-2 mt-3"
+                  onsubmit="return confirm('Seçili ürünlerin düzine fiyatları güncellensin mi?')">
+                <div>
+                    <label for="kategoriId" class="form-label small mb-1">Kategori</label>
+                    <select id="kategoriId" name="kategoriId" class="form-select form-select-sm" style="width: 180px">
+                        <option value="">Tüm kategoriler</option>
+                        @foreach (var k in kategoriler)
+                        {
+                            <option value="@k.KategoriId">@k.KategoriAdi</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="oran" class="form-label small mb-1">Oran (%)</label>
+                    <input id="oran" name="oran" required inputmode="decimal"
+                           class="form-control form-control-sm" placeholder="Örn: 10 veya -5" style="width: 150px" />
+                </div>
+                <button class="btn btn-primary btn-sm">Uygula</button>
+                <div class="form-text w-100 mt-1">Zam için artı (ör. 15), indirim için eksi (ör. -10) yazın.</div>
+            </form>
+        </details>
     </div>
+}
+
+<div class="kutu">
+    @if (!Model.Any())
+    {
+        <p class="mb-0 text-muted">@(arsiv ? "Arşivde ürün yok." : "Henüz ürün yok.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th></th><th>Kod</th><th>Ürün</th><th>Kategori</th><th class="text-end">Fiyat</th><th class="text-end">Stok</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (u.ResimId != null)
+                                {
+                                    <img class="kucuk-resim" src="@Url.Action("Goster", "Resim", new { id = u.ResimId })" alt="" />
+                                }
+                            </td>
+                            <td class="text-nowrap">@u.UrunKodu</td>
+                            <td>@u.UrunAdi</td>
+                            <td>@u.KategoriAdi</td>
+                            <td class="text-end text-nowrap">@u.DuzineFiyati.ToString("N2") TL</td>
+                            <td class="text-end">@u.ToplamStok</td>
+                            <td class="text-end text-nowrap">
+                                @if (!arsiv)
+                                {
+                                    <a class="me-3" asp-controller="Stok" asp-action="Index" asp-route-id="@u.UrunId">Stok</a>
+                                    <a class="me-3" asp-action="Form" asp-route-id="@u.UrunId">Düzenle</a>
+                                    <form asp-action="Arsivle" asp-route-id="@u.UrunId" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu ürün arşive kaldırılsın mı?')">
+                                        <button class="btn btn-link btn-sm p-0 text-danger">Arşive kaldır</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Arsivle" asp-route-id="@u.UrunId" method="post" class="d-inline">
+                                        <button class="btn btn-link btn-sm p-0 text-success">Arşivden çıkar</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>
