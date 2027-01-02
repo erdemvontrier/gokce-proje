@@ -16,7 +16,7 @@ public class StokController : Controller
         _baglanti = ayarlar.GetConnectionString("GokceDb")!;
     }
 
-    // Bir ürünün renk, beden ve stokları
+    // Bir ürünün renk, beden, stok ve hareket geçmişi
     public async Task<IActionResult> Index(int id)
     {
         using var db = new SqlConnection(_baglanti);
@@ -35,9 +35,18 @@ public class StokController : Controller
             ORDER BY r.RenkAdi, b.BedenId
             """, new { id })).ToList();
 
-        // Yazarken öneri olarak çıkacak renk ve bedenler
         sayfa.Renkler = (await db.QueryAsync<string>("SELECT RenkAdi FROM Renkler ORDER BY RenkAdi")).ToList();
         sayfa.Bedenler = (await db.QueryAsync<string>("SELECT BedenAdi FROM Bedenler ORDER BY BedenId")).ToList();
+
+        sayfa.Hareketler = (await db.QueryAsync<StokHareketi>("""
+            SELECT TOP 30 h.Tarih, r.RenkAdi, b.BedenAdi, h.Degisim, h.Aciklama
+            FROM StokHareketleri h
+            JOIN UrunVaryantlari v ON v.VaryantId = h.VaryantId
+            JOIN Renkler r         ON r.RenkId    = v.RenkId
+            JOIN Bedenler b        ON b.BedenId   = v.BedenId
+            WHERE v.UrunId = @id
+            ORDER BY h.HareketId DESC
+            """, new { id })).ToList();
 
         return View(sayfa);
     }
@@ -82,6 +91,10 @@ public class StokController : Controller
                 CROSS JOIN Bedenler b
                 WHERE r.RenkAdi = @renk AND b.BedenAdi = @beden;
 
+                IF @stok > 0
+                    INSERT INTO StokHareketleri (VaryantId, Degisim, Aciklama)
+                    VALUES (SCOPE_IDENTITY(), @stok, N'İlk stok girişi');
+
                 COMMIT TRANSACTION;
                 """, new { id, renk, beden, stok });
 
@@ -95,9 +108,9 @@ public class StokController : Controller
         return RedirectToAction("Index", new { id });
     }
 
-    // Stoğu artırır, eksi sayı yazılırsa azaltır
+    // Stoğu artırır, eksi sayı yazılırsa azaltır ve hareketi kaydeder
     [HttpPost]
-    public async Task<IActionResult> Degistir(int id, int varyantId, int miktar)
+    public async Task<IActionResult> Degistir(int id, int varyantId, int miktar, string? aciklama)
     {
         if (miktar == 0 || miktar < -10000 || miktar > 10000)
         {
@@ -105,14 +118,31 @@ public class StokController : Controller
             return RedirectToAction("Index", new { id });
         }
 
+        aciklama = string.IsNullOrWhiteSpace(aciklama)
+            ? (miktar > 0 ? "Stok girişi" : "Stok çıkışı")
+            : aciklama.Trim();
+        if (aciklama.Length > 200) aciklama = aciklama[..200];
+
         using var db = new SqlConnection(_baglanti);
 
-        var degisen = await db.ExecuteAsync("""
+        var degisen = await db.ExecuteScalarAsync<int>("""
+            SET XACT_ABORT ON;
+            BEGIN TRANSACTION;
+
             UPDATE UrunVaryantlari
             SET StokDuzine = StokDuzine + @miktar
             WHERE VaryantId = @varyantId AND UrunId = @id
-              AND StokDuzine + @miktar >= 0
-            """, new { id, varyantId, miktar });
+              AND StokDuzine + @miktar >= 0;
+
+            DECLARE @sonuc INT = @@ROWCOUNT;
+
+            IF @sonuc = 1
+                INSERT INTO StokHareketleri (VaryantId, Degisim, Aciklama)
+                VALUES (@varyantId, @miktar, @aciklama);
+
+            COMMIT TRANSACTION;
+            SELECT @sonuc;
+            """, new { id, varyantId, miktar, aciklama });
 
         if (degisen == 1) TempData["Mesaj"] = "Stok güncellendi.";
         else TempData["Hata"] = "Stokta olandan fazlası çıkarılamaz.";

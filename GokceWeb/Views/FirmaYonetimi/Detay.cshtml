@@ -3,11 +3,15 @@
     ViewData["Title"] = Model.FirmaAdi;
 }
 
-<p><a asp-action="Index">Firmalara dön</a></p>
+<p class="yazdirma-gizle"><a asp-action="Index">Firmalara dön</a></p>
+<div class="d-none d-print-block fw-bold fs-5 mb-2">Gökçe Toptancılık — Cari Hesap Ekstresi</div>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="mb-0">@Model.FirmaAdi</h1>
-    <a class="btn btn-outline-primary" asp-action="Form" asp-route-id="@Model.FirmaId">Bilgileri düzenle</a>
+    <div class="d-flex gap-2 yazdirma-gizle">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Ekstre yazdır</button>
+        <a class="btn btn-outline-primary" asp-action="Form" asp-route-id="@Model.FirmaId">Bilgileri düzenle</a>
+    </div>
 </div>
 
 <div class="kutu mb-4">
@@ -22,7 +26,7 @@
         </div>
         <div class="col-md-3">
             <div class="text-muted small">Şehir / İlçe</div>
-            <div>   
+            <div>
                 @(string.IsNullOrWhiteSpace(Model.Sehir) && string.IsNullOrWhiteSpace(Model.Ilce)
                 ? "—"
                 : string.Join(" / ", new[] { Model.Sehir, Model.Ilce }.Where(x => !string.IsNullOrWhiteSpace(x))))
@@ -49,18 +53,20 @@
             <div class="h2 mb-1 @(Model.Bakiye < 0 ? "text-danger" : "text-success")">@Model.Bakiye.ToString("N2") TL</div>
             <div class="text-muted mb-3">Borç limiti: @(Model.BorcLimiti == null ? "Sınırsız" : $"{Model.BorcLimiti:N2} TL")</div>
 
-            <h2 class="h5">Ödeme gir</h2>
-            <form asp-action="OdemeEkle" asp-route-id="@Model.FirmaId" method="post">
-                <label for="tutar" class="form-label">Tutar (TL)</label>
-                <input id="tutar" name="tutar" inputmode="decimal" required class="form-control" autocomplete="off" />
-                <label for="aciklama" class="form-label mt-2">Açıklama</label>
-                <input id="aciklama" name="aciklama" maxlength="200" class="form-control" placeholder="Ödeme" />
-                <button class="btn btn-primary mt-3">Ödemeyi kaydet</button>
-            </form>
+            <div class="yazdirma-gizle">
+                <h2 class="h5">Ödeme gir</h2>
+                <form asp-action="OdemeEkle" asp-route-id="@Model.FirmaId" method="post">
+                    <label for="tutar" class="form-label">Tutar (TL)</label>
+                    <input id="tutar" name="tutar" inputmode="decimal" required class="form-control" autocomplete="off" />
+                    <label for="aciklama" class="form-label mt-2">Açıklama</label>
+                    <input id="aciklama" name="aciklama" maxlength="200" class="form-control" placeholder="Ödeme" />
+                    <button class="btn btn-primary mt-3">Ödemeyi kaydet</button>
+                </form>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-6 yazdirma-gizle">
         <div class="kutu h-100">
             <h2 class="h5">Giriş hesapları</h2>
             @if (Model.Hesaplar.Count == 0)

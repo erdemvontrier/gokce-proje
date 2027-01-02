@@ -101,3 +101,21 @@ body {
     font-size: 0.8rem;
     font-weight: 700;
 }
+
+@media print {
+    body {
+        background: #fff;
+    }
+
+    .ust-menu,
+    .yazdirma-gizle,
+    .alert {
+        display: none !important;
+    }
+
+    .kutu {
+        border: none;
+        padding: 0;
+        box-shadow: none;
+    }
+}

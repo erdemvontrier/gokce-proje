@@ -28,8 +28,10 @@
                             <td>@v.BedenAdi</td>
                             <td>@v.StokDuzine düzine</td>
                             <td>
-                                <form asp-action="Degistir" asp-route-id="@Model.UrunId" method="post" class="d-flex gap-2 justify-content-end">
+                                <form asp-action="Degistir" asp-route-id="@Model.UrunId" method="post" class="d-flex flex-wrap gap-2 justify-content-end">
                                     <input type="hidden" name="varyantId" value="@v.VaryantId" />
+                                    <input type="text" name="aciklama" maxlength="200" placeholder="Açıklama"
+                                           class="form-control form-control-sm" style="width: 160px" aria-label="Açıklama" />
                                     <input type="number" name="miktar" min="@(-v.StokDuzine)" max="10000" required
                                            class="form-control form-control-sm" style="width: 90px" aria-label="Düzine" />
                                     <button class="btn btn-primary btn-sm">Kaydet</button>
@@ -44,7 +46,7 @@
     }
 </div>
 
-<div class="kutu">
+<div class="kutu mb-4">
     <h2 class="h4">Yeni renk ve beden</h2>
     <form asp-action="VaryantEkle" asp-route-id="@Model.UrunId" method="post" class="row g-3 align-items-end">
         <div class="col-sm-4">
@@ -75,4 +77,35 @@
             <button class="btn btn-primary w-100">Ekle</button>
         </div>
     </form>
+</div>
+
+<div class="kutu">
+    <h2 class="h4">Stok hareketleri</h2>
+    @if (Model.Hareketler.Count == 0)
+    {
+        <p class="mb-0 text-muted">Henüz stok hareketi yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Tarih</th><th>Varyant</th><th>Açıklama</th><th class="text-end">Değişim</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.Hareketler)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@h.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@h.RenkAdi, @h.BedenAdi</td>
+                            <td>@h.Aciklama</td>
+                            <td class="text-end text-nowrap fw-semibold @(h.Degisim > 0 ? "text-success" : "text-danger")">
+                                @(h.Degisim > 0 ? $"+{h.Degisim}" : h.Degisim.ToString()) düzine
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>

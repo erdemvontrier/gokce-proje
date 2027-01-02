@@ -4,11 +4,18 @@
     var sonraki = Model.Durum == "Yeni" ? "Hazırlanıyor" : "Teslim edildi";
 }
 
-<p><a asp-action="Index">Siparişlere dön</a></p>
+<p class="yazdirma-gizle"><a asp-action="Index">Siparişlere dön</a></p>
 
 <div class="kutu">
-    <h1 class="h3">Sipariş @Model.SiparisId</h1>
-    <p>@Model.FirmaAdi, @Model.Tarih.ToString("dd.MM.yyyy HH:mm")<br />Durum: <strong>@Model.Durum</strong></p>
+    <div class="d-none d-print-block fw-bold fs-5 mb-2">Gökçe Toptancılık — Sipariş Fişi</div>
+
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+            <h1 class="h3">Sipariş @Model.SiparisId</h1>
+            <p>@Model.FirmaAdi, @Model.Tarih.ToString("dd.MM.yyyy HH:mm")<br />Durum: <strong>@Model.Durum</strong></p>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm yazdirma-gizle" onclick="window.print()">Yazdır</button>
+    </div>
 
     <div class="table-responsive">
         <table class="table align-middle">
@@ -36,7 +43,7 @@
 
     @if (Model.Durum is "Yeni" or "Hazırlanıyor")
     {
-        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 yazdirma-gizle">
             <form asp-action="DurumDegistir" asp-route-id="@Model.SiparisId" method="post"
                   onsubmit="return confirm('Sipariş iptal edilsin mi? Stok ve borç geri alınır, sipariş yeniden açılamaz.')">
                 <input type="hidden" name="eskiDurum" value="@Model.Durum" />
