@@ -60,7 +60,9 @@ public class HesapController : Controller
         var kimlik = new ClaimsIdentity(bilgiler, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(new ClaimsPrincipal(kimlik));
 
-        return RedirectToAction("Index", "Urunler");
+        return k.Rol == "Yonetici"
+     ? RedirectToAction("Index", "Rapor")
+     : RedirectToAction("Index", "Urunler");
     }
 
     [HttpPost]
